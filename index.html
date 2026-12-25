@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="robots" content="noindex">
+<title>Shadow Training</title>
+<meta name="claude:search" content="Application de coaching IA pour tous les sports de combat : coach qui répond aux questions, analyse vidéo de la technique avec squelette lumineux, minuteur de rounds qui annonce les enchaînements à voix haute, carnet de progression, défis de club et bibliothèque de techniques. Style salle de boxe sombre, rouge et chrome, avec un combattant en hologramme orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09090c;--bg2:#121217;--card:#16161c;--line:#2a2a33;--ink:#f3f0ea;--mute:#a49f97;--red:#e0161b;--red2:#ff4b3e;--glow:#ff7a45;--ok:#35d07f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(30px,5vw,44px)}h3{font-size:22px}
+p{margin:.4em 0}a{color:var(--glow)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1d1d24;padding:0 16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.btn{background:linear-gradient(180deg,#ff3b30,#c8101a);border-color:#ff5a4f;color:#fff;font-weight:600;box-shadow:0 0 24px -6px rgba(255,70,50,.7)}
+.ghost{background:transparent}
+input,select,textarea{width:100%;font-size:16px;background:#101015;border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:44px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.wrap{max-width:1180px;margin:auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}.small{font-size:14px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:14px;background:#111116}
+.note{font-size:13px;color:var(--mute)}
+.chrome{background:linear-gradient(180deg,#ffffff 0%,#d9d9de 45%,#8d8d96 55%,#f2f2f5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,40,30,.55))}
+.view{display:none;padding:22px 0 30px}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(9,9,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid #1e1e25}
+.top .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.brand{font-family:"Barlow Condensed";font-weight:800;font-size:24px;letter-spacing:.5px;flex:1}
+.brand b{color:var(--red2)}
+.tabs{display:flex;gap:4px}
+.tabs a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.tabs a.on{color:#fff;background:#22161a;box-shadow:inset 0 -2px 0 var(--red)}
+.bnav{display:none}
+@media(max-width:860px){.top .tabs{display:none}
+.bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(12,12,16,.96);border-top:1px solid #23232b;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:11.5px;min-height:48px;justify-content:center}
+.bnav a.on{color:#fff}.bnav a.on svg{stroke:var(--red2)}
+.bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">SHADOW <b>TRAINING</b></div>
+  <nav class="tabs" id="tabs"></nav>
+  <button id="acct" class="ghost small" hidden title="Mon compte"><span id="acct-out">Déconnexion</span></button>
+</div></header>
+
+<main class="wrap">
+
+<!-- ACCUEIL -->
+<style>
+.acc-top{display:grid;gap:16px}@media(min-width:900px){.acc-top{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch}.acc-top .tiles{grid-template-columns:1fr 1fr;align-content:stretch}}
+.hero{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:1280/977;background:#000 url(hero.jpg) center top/cover;box-shadow:0 30px 80px -30px rgba(224,22,27,.5)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(9,9,12,.95))}
+.hero .over{position:absolute;left:0;right:0;bottom:0;padding:14px;z-index:1;display:flex;gap:8px;align-items:flex-end}
+.hero .stat{flex:1}@media(max-width:500px){.stat b{font-size:24px}.stat span{font-size:11.5px}.stat{padding:6px 9px}}
+.stat{background:rgba(14,14,18,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,120,70,.35);border-radius:14px;padding:8px 14px}
+.stat b{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1;color:var(--glow)}
+.stat span{font-size:13px;color:#ddd}
+.tiles{grid-template-columns:1fr 1fr}
+.tiles a{display:block;text-decoration:none;color:inherit;background:linear-gradient(160deg,#1b1418,#141418 60%);border:1px solid #2e2228;border-radius:16px;padding:16px}
+.tiles a:hover{border-color:var(--red)}
+.tiles b{font-family:"Barlow Condensed";font-size:22px;display:block}
+.plan .wk{border-left:3px solid var(--red);padding-left:12px;margin:14px 0}
+.plan .s{background:#111116;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+</style>
+<section class="view" id="v-accueil">
+ <div class="acc-top">
+  <div class="hero" role="img" aria-label="Bannière Shadow Training : gants de boxe suspendus devant un ring et combattant en hologramme orange">
+    <div class="over">
+      <div class="stat"><b id="h-sem">0</b><span>séances cette semaine</span></div>
+      <div class="stat"><b id="h-rounds">0</b><span>rounds au total</span></div>
+      <div class="stat"><b id="h-ana">0</b><span>analyses vidéo</span></div>
+    </div>
+  </div>
+  <div class="grid tiles">
+    <a href="#coach"><b>Coach IA</b><span class="mute small">Pose ta question : technique, programme, récup, nutrition</span></a>
+    <a href="#video"><b>Analyse vidéo</b><span class="mute small">Filme-toi, l'IA corrige ta garde et tes appuis</span></a>
+    <a href="#rounds"><b>Minuteur de rounds</b><span class="mute small">Les enchaînements annoncés à voix haute</span></a>
+    <a href="#progres"><b>Progrès et défis</b><span class="mute small">Tes records, ta courbe, le classement du club</span></a>
+  </div>
+ </div>
+  <style>
+  .ck{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+  .ck output{float:right;color:var(--glow);font-weight:600}
+  input[type=range]{padding:0;min-height:32px;accent-color:#ff4b3e;background:transparent;border:0}
+  .mat{display:flex;flex-wrap:wrap;gap:8px}.mat label{margin:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;color:var(--ink);background:#111116}
+  .mat input{width:auto;min-height:0}
+  .out{margin-top:12px}.out .sec{background:#111116;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+  .alert{border-color:#8a2a1e!important;background:#1d0f0d!important}
+  .breath{position:fixed;inset:0;z-index:60;background:rgba(5,5,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+  #cs label.row{flex-wrap:nowrap}#cs label.row>span{flex:1}
+  .orb{width:min(60vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff9a6a,#c8101a 70%);box-shadow:0 0 60px rgba(255,90,50,.6);transform:scale(.55);transition:transform 4s ease-in-out}
+  </style>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between"><h3>Check-in du jour</h3><button id="br-open">Respiration 2 min</button></div>
+    <p class="note">Dis comment tu te sens : la séance s'adapte à ta fatigue, tes douleurs, ton matériel et ton temps.</p>
+    <div class="ck">
+      <div><label for="k-fat">Énergie <output id="o-fat">3</output></label><input type="range" id="k-fat" min="1" max="5" value="3"></div>
+      <div><label for="k-som">Sommeil <output id="o-som">3</output></label><input type="range" id="k-som" min="1" max="5" value="3"></div>
+      <div><label for="k-str">Stress <output id="o-str">2</output></label><input type="range" id="k-str" min="1" max="5" value="2"></div>
+      <div><label for="k-dur">Temps disponible</label><select id="k-dur"><option>20 min</option><option>30 min</option><option selected>45 min</option><option>60 min</option><option>90 min</option></select></div>
+      <div><label for="k-dou">Douleur</label><select id="k-dou"><option>Aucune</option><option>Légère gêne</option><option>Douleur nette</option><option>Douleur forte / choc à la tête</option></select></div>
+      <div><label for="k-zone">Zone (si douleur)</label><input id="k-zone" maxlength="40" placeholder="Ex. épaule droite"></div>
+    </div>
+    <label>Matériel disponible</label>
+    <div class="mat" id="k-mat"></div>
+    <label for="k-ctx">Autre chose ? (combat bientôt, moral, objectif du jour…)</label><input id="k-ctx" maxlength="160" placeholder="Ex. combat dans 3 semaines, peur du sparring">
+    <div class="row" style="margin-top:12px"><button class="btn" id="k-go">Ma séance du jour</button><span class="note" id="k-st"></span></div>
+    <div class="out" id="k-out"></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Mon profil</h3>
+      <p class="note">Le coach, le programme et le minuteur s'adaptent à ton profil.</p>
+      <label for="p-pseudo">Pseudo (affiché dans les défis)</label><input id="p-pseudo" maxlength="24" placeholder="Ex. Zen13">
+      <label for="p-disc">Discipline principale</label><select id="p-disc"></select>
+      <label for="p-niv">Niveau</label><select id="p-niv"></select>
+      <label for="p-obj">Objectif</label><select id="p-obj"></select>
+      <label for="p-dispo">Séances possibles par semaine</label><select id="p-dispo"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+      <label>Matériel disponible chez toi</label><div class="mat" id="p-mat"></div>
+      <label for="p-garde">Garde</label><select id="p-garde"><option>Orthodoxe (gauche devant)</option><option>Fausse garde (droite devant)</option></select>
+      <div id="p-health-off" class="note" hidden>Tu n'as pas autorisé l'utilisation de tes données de santé : ces champs sont désactivés. Tu peux changer d'avis dans « Mes données ».</div>
+      <label for="p-bless">Antécédents et blessures</label><input id="p-bless" maxlength="120" placeholder="Ex. rupture des ischio-jambiers (2024)">
+      <div class="mat" id="p-bchips" style="margin-top:6px"></div>
+      <label for="p-bstat">Où en est la blessure ?</label><select id="p-bstat"><option>Guérie, reprise complète</option><option>En reprise progressive</option><option>Récente ou en rééducation</option></select>
+      <p class="note">Le coach adapte tous les exercices à tes antécédents. Ce n'est pas un suivi médical : pour la reprise, demande l'avis de ton kiné ou de ton médecin.</p>
+      <label for="p-ville">Ville (pour trouver des clubs, stages et kinés)</label><input id="p-ville" maxlength="40" placeholder="Ex. Salon-de-Provence">
+      <label for="p-diet">Alimentation : contraintes ou habitudes</label><input id="p-diet" maxlength="80" placeholder="Ex. halal, végétarien, ramadan, allergie…">
+      <label for="p-age">Tranche d'âge</label><select id="p-age"><option>Moins de 18 ans</option><option selected>18-35 ans</option><option>36-50 ans</option><option>Plus de 50 ans</option></select>
+      <div class="row" style="margin-top:14px"><button class="btn" id="p-save">Enregistrer</button><span class="note" id="p-msg"></span></div>
+    </div>
+    <div class="card plan">
+      <div class="row" style="justify-content:space-between"><h3>Mon programme sur 4 semaines</h3><button class="btn" id="plan-gen">Créer avec l'IA</button></div>
+      <p class="note">Construit selon une progression : bases à vide, partenaire, puis opposition. À valider avec ton coach.</p>
+      <div id="plan-out"><p class="mute">Pas encore de programme. Remplis ton profil puis appuie sur « Créer avec l'IA ».</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COACH -->
+<style>
+.coachg{grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.coachg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.chat{display:flex;flex-direction:column;height:min(70svh,680px)}
+.msgs{flex:1;overflow-y:auto;padding:6px 2px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:11px 14px;border-radius:16px;white-space:normal}
+.m.u{align-self:flex-end;background:linear-gradient(180deg,#e0161b,#b10f15);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:#1e1e26;border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.a ul{margin:.3em 0;padding-left:1.2em}
+.m .src{margin-top:8px;font-size:13px}
+.compose{display:flex;gap:8px;margin-top:10px}
+.compose textarea{min-height:48px;max-height:140px;resize:none}
+.sugs{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.sugs button{flex:none;font-size:14px}
+</style>
+<section class="view" id="v-coach">
+  <div class="grid coachg">
+    <div class="card chat">
+      <div class="row" style="justify-content:space-between"><div><h2 class="chrome">Coach IA</h2><div class="note">Tu échanges avec une intelligence artificielle, pas avec un humain.</div></div><button class="ghost small" id="c-new">Nouvelle discussion</button></div>
+      <div class="msgs" id="c-msgs" aria-live="polite"></div>
+      <div class="sugs" id="c-sugs"></div>
+      <form class="compose" id="c-form"><textarea id="c-in" rows="1" placeholder="Pose ta question au coach…"></textarea><button class="btn" id="c-send" aria-label="Envoyer">Envoyer</button></form>
+      <div class="row small" style="margin-top:6px"><label class="row" style="margin:0" id="c-webwrap" hidden><input type="checkbox" id="c-web" style="width:auto;min-height:0"> Chercher des sources sur le web</label></div>
+    </div>
+    <div class="card">
+      <h3>Comment le coach t'apprend</h3>
+      <p class="small mute">Chaque réponse suit les principes de la méthode Shadow : une correction à la fois, consignes simples, progression étape par étape, et un exercice à faire.</p>
+      <ul class="small" id="c-rules"></ul>
+      <p class="note">Le coach ne pose pas de diagnostic médical. Douleur, blessure ou choc à la tête : consulte un médecin. Urgence : 15 ou 112.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<style>
+.drop{border:2px dashed #3a2a2e;border-radius:18px;padding:22px;text-align:center;background:#120f12}
+.film{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.film figure{cursor:zoom-in;margin:0;position:relative;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.film canvas{width:100%;display:block}
+.film figcaption{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);font-size:12px;border-radius:6px;padding:1px 6px}
+.film figure.hit{border-color:var(--glow);box-shadow:0 0 0 2px var(--glow)}
+.bars .b{margin:8px 0}.bars .t{display:flex;justify-content:space-between;font-size:14px}
+.bars .tr{height:10px;background:#24242c;border-radius:9px;overflow:hidden}
+.bars .f{height:100%;background:linear-gradient(90deg,#c8101a,#ff7a45);border-radius:9px}
+.score{font-family:"Barlow Condensed";font-size:64px;line-height:1;color:var(--glow);text-shadow:0 0 22px rgba(255,110,60,.6)}
+.corr{background:#111116;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.corr b{color:#fff}
+.prog{height:6px;background:#24242c;border-radius:9px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--red2);transition:width .3s}
+</style>
+<section class="view" id="v-video">
+  <div class="grid g2">
+    <div class="card">
+      <h2 class="chrome">Analyse vidéo</h2>
+      <p class="mute">Filme-toi 5 à 20 secondes, de face ou de trois-quarts, en entier dans l'image. Ton squelette est détecté sur ton téléphone (MediaPipe), puis le coach IA analyse ta technique image par image.</p>
+      <div class="drop" id="v-drop">
+        <input type="file" id="v-file" accept="video/*" style="display:none">
+        <button class="btn" id="v-pick">Choisir ou filmer une vidéo</button>
+        <p class="note">Ta vidéo reste sur ton téléphone : seules 6 images clés sont envoyées à l'IA.</p>
+        <p class="note">Conseils : corps entier dans l'image (pieds compris), de profil ou de trois-quarts, bonne lumière, téléphone posé, rien devant toi (sac, partenaire).</p>
+      </div>
+      <p class="small" id="v-mp" style="margin:8px 0 0">Détecteur de posture : en attente</p>
+      <label for="v-disc">Discipline</label><select id="v-disc"></select>
+      <label for="v-what">Ce que tu travailles</label><input id="v-what" placeholder="Ex. jab-direct au sac, garde, coup de pied circulaire…">
+      <label for="v-wsel">S'il y a plusieurs personnes, analyser…</label><select id="v-wsel"><option value="auto">Automatique (la plus grande)</option><option value="gauche">Celle de gauche</option><option value="centre">Celle du centre</option><option value="droite">Celle de droite</option></select>
+      <label for="v-who">Précision (facultatif)</label><input id="v-who" maxlength="100" placeholder="Ex. celui en t-shirt gris qui frappe, à gauche">
+      <label for="v-feel">Ton ressenti (auto-évaluation)</label><input id="v-feel" maxlength="160" placeholder="Ex. je sens que ma garde tombe sur le direct">
+      <div class="row" style="margin-top:12px"><button class="btn" id="v-go" disabled>Analyser ma technique</button><span class="small mute" id="v-st"></span></div>
+      <div class="prog"><i id="v-bar"></i></div>
+      <video id="v-vid" muted playsinline style="display:none"></video>
+      <div class="film" id="v-film"></div>
+      <p class="note">Pour un mineur, il faut l'accord d'un parent avant de filmer. L'analyse aide à progresser mais ne remplace pas l'œil de ton coach.</p>
+    </div>
+    <div class="card" id="v-res">
+      <h3>Résultat</h3>
+      <p class="mute">Ton analyse apparaîtra ici : note par critère, points forts, corrections avec l'image concernée, et un exercice correctif.</p>
+      <div id="v-hist"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUNDS -->
+<style>
+.ring{position:relative;width:min(78vw,340px);aspect-ratio:1;margin:10px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.clock{font-family:"Barlow Condensed";font-size:clamp(56px,16vw,92px);line-height:1}
+.phase{font-weight:600;letter-spacing:.5px}
+.call{min-height:70px;text-align:center;font-family:"Barlow Condensed";font-size:clamp(28px,7vw,40px);color:var(--glow);text-shadow:0 0 18px rgba(255,110,60,.55)}
+.preset{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="view" id="v-rounds">
+  <div class="grid g2">
+    <div class="card" style="text-align:center">
+      <h2 class="chrome">Minuteur de rounds</h2>
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="#24242c" stroke-width="8" fill="none"/><circle id="r-arc" cx="60" cy="60" r="54" stroke="#ff4b3e" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
+        <div class="in"><div class="phase" id="r-phase">PRÊT</div><div class="clock" id="r-clock">3:00</div><div class="mute small" id="r-count">Round 1 / 6</div></div></div>
+      <div class="call" id="r-call" aria-live="polite"></div>
+      <div class="row" style="justify-content:center"><button class="btn" id="r-start" style="min-width:140px">Démarrer</button><button id="r-reset">Réinitialiser</button></div>
+    </div>
+    <div class="card">
+      <h3>Réglages</h3>
+      <div class="preset" id="r-presets"></div>
+      <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div><label for="r-n">Rounds</label><input id="r-n" type="number" min="1" max="20" value="6"></div>
+        <div><label for="r-len">Round (s)</label><input id="r-len" type="number" min="20" max="600" step="10" value="180"></div>
+        <div><label for="r-rest">Repos (s)</label><input id="r-rest" type="number" min="0" max="300" step="10" value="60"></div>
+      </div>
+      <label for="r-mode">Mode</label>
+      <select id="r-mode"><option value="libre">Libre (bips seulement)</option><option value="shadow" selected>Shadow : enchaînements annoncés</option><option value="pattes">Pattes d'ours : annonce pour le partenaire</option><option value="sac">Sac : enchaînements et accélérations</option></select>
+      <label for="r-every">Une annonce toutes les (secondes)</label><input id="r-every" type="number" min="3" max="30" value="7">
+      <label class="row" style="margin-top:12px"><input type="checkbox" id="r-voice" checked style="width:auto;min-height:0"> Annoncer à voix haute</label>
+      <p class="note">Les enchaînements suivent ta discipline (profil). 1 = jab, 2 = direct, 3 = crochet avant, 4 = crochet arrière, 5 et 6 = uppercuts. À la fin, la séance s'ajoute à ton carnet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRES -->
+<style>
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rec div{background:#111116;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rec b{display:block;font-family:"Barlow Condensed";font-size:30px;color:var(--glow);line-height:1.1}
+#g-chart{width:100%;height:220px;display:block}
+.log li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #22222a;padding:8px 0}
+.log{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto}
+.lb li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #22222a}
+.lb{list-style:none;padding:0;margin:6px 0 0}
+.defi{background:#111116;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+</style>
+<section class="view" id="v-progres">
+  <h2 class="chrome">Progrès et défis</h2>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <h3>Noter une performance</h3>
+      <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+        <div><label for="g-ex">Exercice</label><select id="g-ex"></select></div>
+        <div><label for="g-val">Valeur</label><input id="g-val" type="number" step="any" inputmode="decimal"></div>
+      </div>
+      <label for="g-note">Note (ressenti, détails)</label><input id="g-note" maxlength="140" placeholder="Ex. bonne forme, garde mieux tenue">
+      <div class="row" style="margin-top:12px"><button class="btn" id="g-add">Ajouter</button><span class="note" id="g-msg"></span></div>
+      <h3 style="margin-top:18px">Mes records</h3>
+      <div class="rec" id="g-rec"><p class="mute">Aucune perf pour l'instant.</p></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>Ma courbe</h3><select id="g-pick" style="width:auto"></select></div>
+      <svg id="g-chart" role="img" aria-label="Courbe de progression"></svg>
+      <h3 style="margin-top:12px">Historique</h3>
+      <ul class="log" id="g-log"></ul>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>Mon dossier de progression</h3><button class="small" id="ds-maj">Mettre à jour avec l'IA</button></div>
+      <p class="note">Tenu à jour par le coach IA à partir de tes vidéos, de ton ressenti et de ton carnet.</p>
+      <div id="ds-out"><p class="mute">Ton dossier se remplira après ta première analyse vidéo.</p></div>
+    </div>
+    <div class="card">
+      <h3>Mon coach</h3>
+      <label class="row" style="margin:6px 0;color:var(--ink)"><input type="checkbox" id="sh-on" style="width:auto;min-height:0"> Partager mon suivi avec mon coach</label>
+      <p class="note">Si tu coches : ton coach voit ton pseudo, ta discipline, ton niveau, tes séances de la semaine, ta dernière note vidéo, tes points faibles et tes alertes douleur. Tu peux décocher à tout moment, et ton suivi partagé est alors effacé.</p>
+      <div id="rt-out" style="margin-top:10px"><p class="mute">Pas encore de retour de ton coach.</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px" id="mes-donnees">
+    <h3>Mes données</h3>
+    <p class="note">Tes données t'appartiennent : tu peux les consulter, les copier, retirer ton accord ou tout effacer.</p>
+    <label class="row" style="margin:8px 0;color:var(--ink)"><input type="checkbox" id="md-sante" style="width:auto;min-height:0"> J'autorise l'utilisation de mes antécédents et blessures (données de santé) pour adapter mes conseils</label>
+    <div class="row" style="margin-top:10px"><button id="md-copy">Copier mes données</button><button id="md-del" style="border-color:#8a2a1e;color:#ff9b80">Supprimer toutes mes données</button><a href="#legal" class="small">Confidentialité et CGU</a></div>
+    <div id="md-confirm" class="corr alert" hidden><b>Tout supprimer ?</b><p class="small">Profil, carnet, analyses, dossier, partage avec le coach et scores des défis seront effacés définitivement.</p><div class="row"><button class="btn" id="md-yes">Oui, tout supprimer</button><button id="md-no">Annuler</button></div></div>
+    <p class="note" id="md-msg"></p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Défis du club</h3>
+    <p class="note">Ton meilleur score est enregistré avec ton pseudo. Tout le monde voit le classement.</p>
+    <div id="d-list" class="grid g2"></div>
+    <div id="d-admin" hidden style="margin-top:12px">
+      <h3>Ajouter un défi (coach)</h3>
+      <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end">
+        <div><label for="d-t">Intitulé</label><input id="d-t" maxlength="60" placeholder="Ex. 300 coups de pied cette semaine"></div>
+        <div><label for="d-u">Unité</label><input id="d-u" maxlength="20" placeholder="coups"></div>
+        <button class="btn" id="d-add">Ajouter</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNIQUES -->
+<style>
+.holo{width:100%;aspect-ratio:1;display:block;border-radius:12px;margin-bottom:6px;cursor:pointer;border:1px solid #3a2420}
+.tech{background:#111116;border:1px solid var(--line);border-radius:16px;padding:14px}
+.tech h3{font-size:21px}
+.tech ol,.tech ul{margin:.3em 0;padding-left:1.2em;font-size:15px}
+.tech .k{color:var(--glow);font-weight:600;font-size:14px;margin-top:8px}
+.meth{counter-reset:m;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.meth div{background:linear-gradient(160deg,#1b1418,#141418 70%);border:1px solid #2e2228;border-radius:14px;padding:12px 14px}
+.meth b{font-family:"Barlow Condensed";font-size:20px;display:block}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.vids video{width:100%;border-radius:12px;background:#000}
+</style>
+<section class="view" id="v-techniques">
+  <h2 class="chrome">Techniques et méthode</h2>
+  <div class="row" style="margin:12px 0"><select id="t-disc" style="width:auto"></select><input id="t-q" placeholder="Chercher une technique…" style="flex:1;width:auto"></div>
+  <div class="grid g3" id="t-list"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>Vidéos du coach</h3>
+    <div id="t-vids" class="vids"><p class="mute">Le coach n'a pas encore ajouté de vidéo.</p></div>
+    <div id="t-up" hidden style="margin-top:12px">
+      <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end">
+        <div><label for="t-vt">Titre de la vidéo</label><input id="t-vt" maxlength="60" placeholder="Ex. Jab-direct au sac"></div>
+        <div><label for="t-vd">Discipline</label><select id="t-vd"></select></div>
+        <button class="btn" id="t-vb">Ajouter une vidéo</button>
+      </div>
+      <input type="file" id="t-vf" accept="video/mp4,video/webm,video/*" style="display:none">
+      <p class="note" id="t-vmsg">Vidéo de 32 Mo maximum. Filme seulement des personnes d'accord pour apparaître.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>La méthode Shadow : comment bien apprendre</h3>
+    <div class="meth" id="t-meth" style="margin-top:10px"></div>
+    <p class="note" style="margin-top:12px">Inspiré de la recherche sur l'apprentissage moteur :</p>
+    <ul class="small" id="t-refs"></ul>
+  </div>
+</section>
+
+<!-- LÉGAL -->
+<style>.legal h3{margin-top:18px}.legal dt{font-weight:600;margin-top:10px}.legal dd{margin:2px 0 0;color:#d8d3cb}</style>
+<section class="view legal" id="v-legal">
+  <h2 class="chrome">Informations légales</h2>
+  <p class="note" id="lg-ver"></p>
+  <div class="card" style="margin-top:12px"><h3>Avertissement santé</h3><p>Shadow Training donne des conseils généraux, en partie produits par une IA. Ils ne remplacent ni un entraîneur diplômé, ni un médecin, ni un kinésithérapeute. Douleur, blessure ou choc à la tête : consulte. Urgence : 15 ou 112.</p></div>
+  <div class="card" style="margin-top:12px"><h3>Mentions légales</h3><dl id="lg-ment"></dl></div>
+  <div class="card" style="margin-top:12px"><h3>Conditions générales d'utilisation</h3><dl id="lg-cgu"></dl></div>
+  <div class="card" style="margin-top:12px"><h3>Politique de confidentialité</h3><dl id="lg-priv"></dl></div>
+</section>
+
+<!-- ESPACE COACH -->
+<style>
+.st-card{background:#111116;border:1px solid var(--line);border-radius:16px;padding:14px}
+.st-card .kv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.st-card textarea{min-height:70px}
+</style>
+<section class="view" id="v-club">
+  <div class="row" style="justify-content:space-between"><h2 class="chrome">Espace coach</h2><button class="btn" id="cl-ia">Synthèse IA du groupe</button></div>
+  <p class="mute">Les élèves qui ont accepté de partager leur suivi apparaissent ici. Alertes douleur en premier.</p>
+  <div class="out" id="cl-sum"></div>
+  <div class="grid g2" id="cl-list" style="margin-top:12px"><p class="mute">Aucun élève n'a encore partagé son suivi. Partage l'appli à tes élèves avec les droits « Contributeur » ; chacun coche « Partager mon suivi avec mon coach » dans Progrès.</p></div>
+</section>
+
+</main>
+
+<div class="breath" id="lb" hidden style="cursor:zoom-out"><img id="lb-img" alt="Image agrandie de l'analyse" style="max-width:100%;max-height:78vh;border-radius:14px;border:1px solid #3a2420"><div class="mute" id="lb-cap"></div><button type="button">Fermer</button></div>
+<div class="breath" id="br" hidden>
+  <h2 class="chrome">Respiration carrée</h2>
+  <div class="orb" id="br-orb"></div>
+  <div style="font-family:'Barlow Condensed';font-size:34px" id="br-txt">Inspire</div>
+  <p class="mute small" style="max-width:34ch">4 secondes pour inspirer, bloquer, expirer, bloquer. Idéal avant un combat, un sparring ou pour retrouver son calme.</p>
+  <button id="br-close">Terminer</button>
+</div>
+
+<footer class="wrap" style="padding:20px 16px 30px;border-top:1px solid #1e1e25;margin-top:20px">
+  <p class="note">© 2026 Shadow Training · <a href="#legal">Mentions légales</a> · <a href="#legal">CGU</a> · <a href="#legal">Confidentialité</a> · <a href="#progres" id="ft-data">Mes données</a> · version <span id="ft-ver"></span></p>
+  <p class="note">Shadow Training ne remplace pas un entraîneur diplômé ni un professionnel de santé.</p>
+</footer>
+
+<nav class="bnav" id="bnav"></nav>
+
+<div class="breath" id="cs" hidden style="overflow:auto;justify-content:flex-start;padding-top:40px;background:#09090c">
+  <div style="max-width:520px;width:100%;text-align:left">
+    <h2 class="chrome" style="text-align:center">Bienvenue sur Shadow Training</h2>
+    <p class="small" style="margin-top:12px">Avant de commencer, quelques accords rapides. Tu peux tout relire dans <a href="#legal" id="cs-legal">Informations légales</a>.</p>
+    <label class="row" style="color:var(--ink);align-items:flex-start;margin-top:14px"><input type="checkbox" id="cs-cgu" style="width:auto;min-height:0;margin-top:5px"> <span>J'accepte les conditions d'utilisation et la politique de confidentialité. <span class="note">(obligatoire)</span></span></label>
+    <label class="row" style="color:var(--ink);align-items:flex-start"><input type="checkbox" id="cs-med" style="width:auto;min-height:0;margin-top:5px"> <span>J'ai compris que les conseils sont généraux, en partie produits par une IA, et ne remplacent ni un entraîneur diplômé ni un médecin. <span class="note">(obligatoire)</span></span></label>
+    <label for="cs-age" style="color:var(--ink)">Ton âge</label>
+    <select id="cs-age"><option value="">Choisir…</option><option value="15+">J'ai 15 ans ou plus</option><option value="-15">J'ai moins de 15 ans</option></select>
+    <label class="row" id="cs-parentw" hidden style="color:var(--ink);align-items:flex-start"><input type="checkbox" id="cs-parent" style="width:auto;min-height:0;margin-top:5px"> <span>Un parent ou titulaire de l'autorité parentale a lu ces conditions et donne son accord. <span class="note">(obligatoire pour moins de 15 ans)</span></span></label>
+    <label class="row" style="color:var(--ink);align-items:flex-start;margin-top:10px"><input type="checkbox" id="cs-sante" style="width:auto;min-height:0;margin-top:5px"> <span>J'autorise l'utilisation de mes antécédents et blessures (données de santé) pour adapter mes conseils. <span class="note">(facultatif, modifiable à tout moment)</span></span></label>
+    <div class="row" style="margin-top:16px;justify-content:center"><button class="btn" id="cs-ok" disabled>Commencer</button></div>
+    <p class="note" style="text-align:center">Version des conditions <span id="cs-ver"></span></p>
+  </div>
+</div>
+
+<div class="breath" id="gate" hidden style="background:#09090c;overflow:auto">
+  <div style="max-width:440px;width:100%;text-align:left">
+    <h2 class="chrome" style="text-align:center">Shadow Training</h2>
+    <p class="small mute" style="text-align:center">Phase de test privé · Pélissanne et Salon-de-Provence</p>
+    <div id="gate-mail"><label for="gate-email" style="color:var(--ink)">Ton adresse e-mail</label><input id="gate-email" type="email" autocomplete="email" inputmode="email" placeholder="prenom@exemple.fr"><button class="btn" id="gate-send" style="width:100%;margin-top:12px">Recevoir mon lien de connexion</button><p class="note">Pas de mot de passe : tu reçois un lien par e-mail.</p></div>
+    <div id="gate-sent" hidden><p>Lien envoyé ! Ouvre ton e-mail et touche le lien pour te connecter, sur ce même appareil.</p></div>
+    <div id="gate-invite" hidden><label for="gate-code" style="color:var(--ink)">Code d'invitation</label><input id="gate-code" autocomplete="off" maxlength="40" placeholder="Code reçu de ton coach"><button class="btn" id="gate-redeem" style="width:100%;margin-top:12px">Valider mon invitation</button><p class="note">Shadow Training est en test privé : il faut un code d'invitation.</p><button class="ghost small" id="gate-out">Changer d'adresse</button></div>
+    <p class="note" id="gate-msg" style="color:#ff9b80"></p>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script src="data.js"></script>
+<script src="legal.js"></script>
+<script src="anim.js"></script>
+<script src="app.js"></script>
+<script type="module" src="pose.js"></script>
+</body>
+</html>
