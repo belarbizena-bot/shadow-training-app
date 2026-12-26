@@ -23,7 +23,7 @@
     const s = streak(), L = level(), today = st.days.includes(day());
     const pct = L.next ? Math.min(100, Math.round(100 * (st.xp - L.base) / (L.next - L.base))) : 100;
     el.innerHTML = `<div class="xp-s"><span class="xp-fire${today ? " on" : ""}">🔥</span><div><b>${s} jour${s > 1 ? "s" : ""}</b><span>${today ? "Série validée aujourd'hui" : s ? "Entraîne-toi aujourd'hui pour garder ta série" : "Lance ta série aujourd'hui"}</span></div></div>
-      <div class="xp-l"><div class="xp-row"><b>Niveau ${L.n} · ${L.name}</b><span>${Math.round(st.xp)} XP</span></div><div class="xp-bar"><i style="width:${pct}%"></i></div><span class="xp-next">${L.next ? `${Math.round(L.next - st.xp)} XP avant ${LV[L.n][1]}` : "Niveau maximum atteint 🏆"}</span></div>`;
+      <div class="xp-l"><div class="xp-row"><b>Niveau ${L.n} · ${L.name}</b><span>${Math.round(st.xp)} XP</span></div><div class="xp-bar"><i style="width:${pct}%"></i></div><span class="xp-next">${L.next ? `${Math.round(L.next - st.xp)} XP avant ${LV[L.n][1]}` : "Niveau maximum atteint 🏆"}</span></div><button type="button" class="small xp-sh" id="xp-share" aria-label="Partager ma progression">📸 Partager</button>`;
   }
   function toast(t) { let e = $("dc-toast"); if (!e) { e = document.createElement("div"); e.id = "dc-toast"; document.body.appendChild(e); } e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
   const onPts = e => {

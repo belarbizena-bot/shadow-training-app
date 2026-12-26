@@ -54,7 +54,7 @@
       <p class="small mute">${esc(moisNom(cur.debut))} · résultats le 1er ${esc(new Date(data.fin + "T12:00:00").toLocaleDateString("fr-FR", { month: "long" }))} (dans ${jours} jour${jours > 1 ? "s" : ""})</p>
       ${champions(data.precedent)}
       <div class="dc-me"><div><b>${esc(me.pseudo)}</b><span class="small mute">${me.club ? esc(me.club) : data.club_attente ? esc(data.club_attente) + " (en attente de validation)" : "Sans club"}</span><span class="small">💪 ${esc(me.pompes)} · 🦵 ${esc(me.squats)} · 🥊 ${esc(me.rounds)} rounds · 🔥 ${esc(me.renfo)} renfo · 📅 ${esc(me.cours || 0)} cours · 🎖️ ${esc(me.commando || 0)} commando</span></div><div class="dc-pts">${esc(me.pts)}<span> pts</span></div></div>
-      ${rank >= 0 ? `<p class="small">Ton club est <b>${rank + 1}${rank ? "e" : "er"}</b> au classement général. Chaque série compte !</p>` : ""}
+      ${rank >= 0 ? `<p class="small">Ton club est <b>${rank + 1}${rank ? "e" : "er"}</b> au classement général. Chaque série compte !</p><button type="button" class="small" data-share-club data-club="${esc(me.club)}" data-rank="${rank + 1}${rank ? "e" : "er"}" data-pts="${esc((cur.general[rank] || {}).moyenne ?? "")}">📸 Partager le classement de mon club</button>` : ""}
       <div class="dc-tabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}" class="small${k === cat ? " on" : ""}">${t}</button>`).join("")}</div>
       ${list(cur[cat], C[2], me.club)}
       ${cat === "general" ? `<p class="note">Général : moyenne de points par membre actif, pour qu'un petit club puisse battre un grand. Les autres catégories comptent le total du club.</p>` : cat === "pompes" || cat === "squats" ? `<p class="note">Seules les répétitions comptées par la caméra (Vidéo → Correction en direct → Compteur de ${cat}) sont prises en compte.</p>` : ""}
@@ -63,7 +63,7 @@
       <details class="dc-bar"><summary>Comment gagner des points ?</summary><ul>${BAREME.map(x => `<li>${esc(x[0])} : <b>${x[1]}</b> <span class="mute">(${esc(x[2])} maximum)</span></li>`).join("")}</ul><p class="small">Seules les activités faites dans l'appli comptent, avec un maximum par jour vérifié par le serveur : impossible de gonfler les chiffres.</p></details>
       ${coursHtml()}
       ${adminHtml()}
-      <div class="row" style="margin-top:10px"><a class="btn small" href="#analyse" style="text-decoration:none;padding:9px 14px;border-radius:12px">Compter mes pompes</a><a class="small" href="#rounds" style="padding:8px 12px">Lancer des rounds</a></div></div>`;
+      <div class="row" style="margin-top:10px"><a class="btn small" href="#analyse" style="text-decoration:none;padding:9px 14px;border-radius:12px">Compter mes pompes</a><a class="small" href="#rounds" style="padding:8px 12px">Lancer des rounds</a><a class="small" href="#ecran" style="padding:8px 12px">📺 Écran du club (TV)</a></div></div>`;
   }
 
   // Séance collective : le coach affiche un code, les élèves présents le saisissent

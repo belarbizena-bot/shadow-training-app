@@ -84,13 +84,45 @@
         <div class="of-tarifs">${C.tarifs.map((t, i) => `<div class="of-t${t.star ? " star" : ""}">${t.star ? `<span class="of-badge">Le plus choisi</span>` : ""}<b>${esc(t.n)}</b>
           <div class="of-p">${prix(t)}<span> ${esc(t.per || "")}</span></div><ul>${(t.inc || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
           <div class="mute small">${esc(t.eng || "")}</div><button type="button" class="small${t.star ? " btn" : ""} of-want" data-want="${i}">${+t.p === 0 ? "Réserver mon essai" : "Ça m'intéresse"}</button></div>`).join("")}</div>
-        <p class="note">${esc(C.infos.paiement || "")} Les factures seront envoyées automatiquement par e-mail avec le paiement en ligne.</p>
+        <p class="note">${esc(C.infos.paiement || "")}</p>
       </div>
+      <div class="card" style="margin-top:14px" id="of-pay"></div>
       <div class="card" style="margin-top:14px" id="of-form" hidden></div>
       <div class="card" style="margin-top:14px" id="of-mine" hidden></div>
       ${A().canEdit ? `<div class="card" style="margin-top:14px"><h3>Espace coach</h3><p class="mute small">Modifie ton planning, tes prix et ce qui est inclus. Les élèves voient la mise à jour tout de suite.</p><button type="button" class="btn" id="of-edit">Modifier le planning et les tarifs</button> <button type="button" id="of-seeres">Demandes d'essai reçues</button><div id="of-admin"></div></div>` : ""}`;
-    mine();
+    mine(); pay();
   }
+
+  // Paiement en ligne (Stripe). Les droits sont accordés uniquement par le webhook signé côté serveur.
+  const PLANS = [["mensuel", "Mensuel"], ["annuel", "Annuel"]];
+  async function payCall(body) {
+    const sb = window.ST_SB; if (!sb) throw new Error("hors_ligne");
+    const { data, error } = await sb.functions.invoke("paiement", { body });
+    if (error) { let c = ""; try { c = (await error.context.json()).error; } catch (e) { } throw new Error(c || "erreur"); }
+    return data;
+  }
+  const PAYERR = { deja_abonne: "Tu as déjà un abonnement en cours : utilise « Mes factures et mon abonnement ».", aucun_abonnement: "Aucun abonnement en ligne pour ce compte.", non_connecte: "Connecte-toi pour payer en ligne.", formule_inconnue: "Cette formule n'est pas proposée en ligne." };
+  async function pay() {
+    const el = $("of-pay"); if (!el) return;
+    const C = cfg(), q = new URLSearchParams(location.search).get("paiement");
+    const head = `<h3>Payer en ligne</h3>${q === "ok" ? `<p class="of-ok">Paiement reçu, merci ! Ta facture arrive par e-mail. L'abonnement s'active dans quelques secondes.</p>` : q === "annule" ? `<p class="mute small">Paiement annulé : rien n'a été prélevé.</p>` : ""}`;
+    if (LOC() || !A().uid) { el.innerHTML = head + `<p class="mute small">Crée ton compte pour t'abonner en ligne et retrouver tes factures.</p>`; return; }
+    el.innerHTML = head + `<p class="mute small">Chargement…</p>`;
+    let st; try { st = await payCall({}); } catch (e) { el.innerHTML = head + `<p class="mute small">Paiement en ligne indisponible pour le moment. ${esc(C.infos.paiement || "")}</p>`; return; }
+    if (st && st.not_configured) { el.innerHTML = head + `<p class="mute small">Le paiement en ligne n'est pas encore activé par le club. ${esc(C.infos.paiement || "")}</p>`; return; }
+    const ab = st && st.abonnement, actif = ab && ["active", "trialing", "past_due"].includes(ab.status);
+    el.innerHTML = head + (actif
+      ? `<p>✅ Abonnement <b>${esc(ab.plan || "")}</b> ${ab.status === "past_due" ? `<span class="of-warn">paiement en retard</span>` : "actif"}${ab.fin ? ` · prochain renouvellement le ${esc(new Date(ab.fin).toLocaleDateString("fr-FR"))}` : ""}.</p><button type="button" class="btn small" id="of-portal">Mes factures et mon abonnement</button>`
+      : `<p class="mute small">Paiement sécurisé par Stripe (carte bancaire). Facture envoyée par e-mail à chaque paiement. Résiliation en ligne à tout moment selon la formule choisie.</p>
+        <div class="row">${PLANS.map(([k, n]) => { const t = C.tarifs.find(x => x.n.toLowerCase() === n.toLowerCase()); return `<button type="button" class="small${k === "mensuel" ? " btn" : ""}" data-pay="${k}">${esc(n)}${t ? ` · ${esc(t.p)} €` : ""}</button>`; }).join(" ")}</div>
+        ${ab && ab.status === "canceled" ? `<p class="small"><button type="button" class="small" id="of-portal">Mes anciennes factures</button></p>` : ""}`) + `<p class="mute small" id="of-pmsg"></p>`;
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("#of-pay button"); if (!b) return;
+    const m = $("of-pmsg"); b.disabled = true; if (m) m.textContent = "Ouverture de la page de paiement sécurisée…";
+    try { const r = await payCall(b.id === "of-portal" ? { action: "portal" } : { action: "checkout", plan: b.dataset.pay }); if (r && r.url && /^https:\/\/(checkout|billing)\.stripe\.com\//.test(r.url)) location.href = r.url; else throw new Error("erreur"); }
+    catch (err) { if (m) m.textContent = PAYERR[err.message] || "Impossible d'ouvrir le paiement. Réessaie dans un instant."; b.disabled = false; }
+  });
 
   function form(sujet) {
     const f = $("of-form"); f.hidden = false;

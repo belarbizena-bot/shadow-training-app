@@ -512,6 +512,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .db-exos{display:grid;gap:8px}.db-ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.db-ex summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.db-ex summary::-webkit-details-marker{display:none}.db-ex summary b{display:block}.db-ex p{margin:8px 0 0}
 @media(min-width:800px){.db-exos{grid-template-columns:1fr 1fr}}
 </style>
+<section class="view ec" id="v-ecran"><div id="ec-root"></div></section>
 <section class="view" id="v-cours">
   <h2 class="chrome">Cours et tarifs</h2>
   <div id="of-root"><p class="mute">Chargement…</p></div>
@@ -537,6 +538,21 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .dc-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}.dc-list li{display:flex;align-items:center;gap:10px;background:#101014;border:1px solid #23232b;border-radius:12px;padding:8px 12px}.dc-list li.mine{border-color:rgba(255,90,60,.7)}
 .dc-r{width:30px;text-align:center;font-size:20px}.dc-n{flex:1;min-width:0}.dc-n b{display:block}.dc-v{font-family:"Barlow Condensed";font-size:22px;white-space:nowrap}.dc-v small{font-family:inherit;font-size:12px;color:var(--mute)}
 .dc-bar{margin-top:10px;font-size:14px}.dc-bar summary{cursor:pointer;color:var(--glow)}.dc-admin{margin-top:12px;padding:10px;border:1px dashed #555;border-radius:12px}
+.xp-sh{margin-top:10px;min-height:38px}
+.of-ok{color:var(--ok)}.of-warn{color:#ffb347}
+body.ec-on header,body.ec-on nav,body.ec-on .tabbar,body.ec-on footer{display:none!important}
+#v-ecran.on{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 0,#2a0b0d 0,#09090c 60%);overflow:auto;padding:3vh 4vw}
+.ec-top{display:flex;gap:2vw;align-items:center;font-family:'Barlow Condensed',sans-serif;font-size:clamp(18px,2.4vw,40px)}.ec-brand{color:var(--red2);font-weight:800;letter-spacing:.08em}.ec-live{color:var(--ok);animation:ecb 1.6s infinite}.ec-j{margin-left:auto;color:var(--mute)}
+@keyframes ecb{50%{opacity:.35}}
+.ec-t{font-family:'Barlow Condensed',sans-serif;font-size:clamp(34px,6vw,110px);margin:2vh 0;text-transform:uppercase}
+.ec-list{list-style:none;margin:0;padding:0;display:grid;gap:1.2vh}.ec-list li{display:flex;align-items:center;gap:2vw;background:rgba(255,255,255,.04);border:1px solid #2a2a33;border-radius:16px;padding:1.4vh 2vw;font-size:clamp(20px,3vw,54px);animation:ecin .5s both}
+.ec-list li.p1{border-color:#f5c542;background:rgba(245,197,66,.1)}.ec-list li.p2{border-color:#c9d1d9}.ec-list li.p3{border-color:#cd7f32}
+.ec-r{width:2.2em;text-align:center;font-weight:800}.ec-n{flex:1;font-weight:700;display:flex;flex-direction:column}.ec-n small{font-size:.5em;color:var(--mute);font-weight:500}.ec-v{font-family:'Barlow Condensed',sans-serif;font-weight:800;color:#fff}.ec-v small{font-size:.45em;color:var(--mute)}
+@keyframes ecin{from{opacity:0;transform:translateY(12px)}}
+.ec-list li:nth-child(2){animation-delay:.06s}.ec-list li:nth-child(3){animation-delay:.12s}.ec-list li:nth-child(4){animation-delay:.18s}.ec-list li:nth-child(5){animation-delay:.24s}.ec-list li:nth-child(6){animation-delay:.3s}.ec-list li:nth-child(7){animation-delay:.36s}.ec-list li:nth-child(8){animation-delay:.42s}
+.ec-dots{display:flex;gap:10px;justify-content:center;margin-top:3vh}.ec-dots i{width:12px;height:12px;border-radius:50%;background:#333}.ec-dots i.on{background:var(--red2)}
+.ec-x{position:fixed;top:14px;right:14px;opacity:.35;background:transparent}.ec-x:hover{opacity:1}
+.ec-empty{max-width:720px;margin:20vh auto;text-align:center}
 #dc-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#1d1d23;border:1px solid rgba(255,90,60,.6);color:#fff;padding:10px 16px;border-radius:99px;opacity:0;transition:.3s;z-index:99;pointer-events:none}#dc-toast.on{opacity:1;transform:translateX(-50%)}
 .tile-wide{display:flex;align-items:center;gap:12px;margin-top:12px;background:linear-gradient(160deg,#2a1210,#141418 70%);border:1px solid rgba(255,90,60,.5);border-radius:18px;padding:14px 16px;text-decoration:none;color:inherit}
 .tile-wide b{font-family:"Barlow Condensed";font-size:21px;display:block}.tile-wide>span:nth-child(2){flex:1;min-width:0}.tile-wide .go{color:var(--glow);font-weight:600;white-space:nowrap}
@@ -612,14 +628,15 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <script src="config.js?v=17"></script>
 <script src="backend.js?v=17"></script>
 <script src="data.js?v=47"></script>
-<script src="legal.js?v=49"></script>
+<script src="legal.js?v=51"></script>
 <script src="anim.js?v=17"></script>
 <script src="clubs.js?v=44"></script>
-<script src="app.js?v=50"></script>
-<script src="offre.js?v=36"></script>
+<script src="app.js?v=51"></script>
+<script src="offre.js?v=51"></script>
 <script src="debut.js?v=42"></script>
-<script src="defi.js?v=50"></script>
-<script src="xp.js?v=50"></script>
+<script src="defi.js?v=51"></script>
+<script src="xp.js?v=51"></script>
+<script src="partage.js?v=51"></script>
 <script type="module" src="pose.js?v=17"></script>
 <script type="module" src="live.js?v=50"></script>
 <script type="module" src="viewer3d.js?v=42"></script>

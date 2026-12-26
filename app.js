@@ -35,7 +35,7 @@ const VIEWS = [
   ["progres", "Progrès", "M3 20h18M6 16l4-5 3 3 5-7"],
   ["techniques", "Techniques", "M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"]
 ];
-const ALLVIEWS = [...VIEWS.map(v => v[0]), "club", "legal", "analyse", "cours", "debuter"];
+const ALLVIEWS = [...VIEWS.map(v => v[0]), "club", "legal", "analyse", "cours", "debuter", "ecran"];
 $("tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join("") + `<a href="#cours" data-k="cours">Cours</a>`;
 $("bnav").innerHTML = VIEWS.map(([k, t, p]) => `<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${t}</a>`).join("");
 function show(k) {
