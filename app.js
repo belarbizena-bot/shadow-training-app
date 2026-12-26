@@ -701,7 +701,8 @@ const CLIP3D = {
   "Teep (coup de pied de face repoussant)": "Boxing_Guard_Right_Straight_Kick",
   "Mae-geri et gyaku-zuki (karaté)": "Boxing_Guard_Right_Straight_Kick",
   "Clinch (muay-thaï)": "Boxing_Guard_Step_Knee_Strike",
-  "Shadow boxing efficace": "Zena_shadow_boxing",
+  "Shadow boxing efficace": "Zena_shadow_ring",
+  "Esquives et rotations": "Zena_sac_esquives",
   "Jab (direct bras avant)": "Zena_sac_directs",
   "Crochet avant": "Zena_sac_crochets"
 };
