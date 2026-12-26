@@ -163,7 +163,6 @@ function setMode(m) {
 }
 function showResult(j) {
   $("an-out").hidden = false;
-  $("an-json").textContent = JSON.stringify(j, null, 2);
   $("an-coach").innerHTML = coachDemo(j).split("\n\n").map(l => `<p>${l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</p>`).join("");
   try { const h = JSON.parse(localStorage.getItem("st_analyses") || "[]"); h.unshift({ ...j, date: new Date().toISOString() }); localStorage.setItem("st_analyses", JSON.stringify(h.slice(0, 20))); } catch (e) { }
   window.dispatchEvent(new CustomEvent("st-analyse", { detail: j }));
