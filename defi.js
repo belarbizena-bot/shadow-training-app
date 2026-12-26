@@ -21,7 +21,7 @@
 
   function podium(i) { return ["🥇", "🥈", "🥉"][i] || `${i + 1}.`; }
 
-  const CATS = [["general", "🏆 Général", "pts/membre"], ["pompes", "💪 Pompes", "pompes"], ["squats", "🦵 Squats", "squats"], ["rounds", "🥊 Rounds", "rounds"], ["renfo", "🔥 Renfo", "séances"]];
+  const CATS = [["general", "🏆 Général", "pts/membre"], ["pompes", "💪 Pompes", "pompes"], ["squats", "🦵 Squats", "squats"], ["rounds", "🥊 Rounds", "rounds"], ["renfo", "🔥 Renfo", "séances"], ["cours", "📅 Présences", "cours"]];
   let cat = "general";
   const moisNom = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
   function list(rows, unit, mine) {
@@ -46,14 +46,14 @@
     if (!data) await load();
     if (!data) { root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs</h3><p class="mute">Classement indisponible pour le moment.</p></div>`; return; }
     const cur = data.courant || {}, me = cur.moi;
-    if (!data.inscrit || editing) { root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs du mois</h3>${champions(data.precedent)}${formHtml(me)}</div>`; return; }
+    if (!data.inscrit || editing) { root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs du mois</h3>${champions(data.precedent)}${formHtml(me)}${editing ? "" : coursHtml()}</div>`; return; }
     const jours = Math.max(0, Math.ceil((new Date(data.fin + "T00:00:00") - new Date()) / 86400000));
     const C = CATS.find(c => c[0] === cat);
     const rank = (cur.general || []).findIndex(c => c.nom === me.club);
     root.innerHTML = `<div class="card dc"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏆 Défi inter-clubs du mois</h3><button type="button" class="small" id="dc-edit">Modifier</button></div>
       <p class="small mute">${esc(moisNom(cur.debut))} · résultats le 1er ${esc(new Date(data.fin + "T12:00:00").toLocaleDateString("fr-FR", { month: "long" }))} (dans ${jours} jour${jours > 1 ? "s" : ""})</p>
       ${champions(data.precedent)}
-      <div class="dc-me"><div><b>${esc(me.pseudo)}</b><span class="small mute">${me.club ? esc(me.club) : data.club_attente ? esc(data.club_attente) + " (en attente de validation)" : "Sans club"}</span><span class="small">💪 ${esc(me.pompes)} · 🦵 ${esc(me.squats)} · 🥊 ${esc(me.rounds)} rounds · 🔥 ${esc(me.renfo)} renfo</span></div><div class="dc-pts">${esc(me.pts)}<span> pts</span></div></div>
+      <div class="dc-me"><div><b>${esc(me.pseudo)}</b><span class="small mute">${me.club ? esc(me.club) : data.club_attente ? esc(data.club_attente) + " (en attente de validation)" : "Sans club"}</span><span class="small">💪 ${esc(me.pompes)} · 🦵 ${esc(me.squats)} · 🥊 ${esc(me.rounds)} rounds · 🔥 ${esc(me.renfo)} renfo · 📅 ${esc(me.cours || 0)} cours</span></div><div class="dc-pts">${esc(me.pts)}<span> pts</span></div></div>
       ${rank >= 0 ? `<p class="small">Ton club est <b>${rank + 1}${rank ? "e" : "er"}</b> au classement général. Chaque série compte !</p>` : ""}
       <div class="dc-tabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}" class="small${k === cat ? " on" : ""}">${t}</button>`).join("")}</div>
       ${list(cur[cat], C[2], me.club)}
@@ -61,9 +61,30 @@
       <h4>Top combattants du mois</h4>
       ${(cur.joueurs || []).length ? `<ol class="dc-list">${cur.joueurs.map((j, i) => `<li class="${j.pseudo === me.pseudo ? "mine" : ""}"><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${esc(j.pseudo)}</b><span class="small mute">${esc(j.club || "Sans club")} · 💪 ${esc(j.pompes)} · 🦵 ${esc(j.squats)}</span></span><span class="dc-v">${esc(j.pts)}<small> pts</small></span></li>`).join("")}</ol>` : `<p class="mute">Personne encore ce mois-ci.</p>`}
       <details class="dc-bar"><summary>Comment gagner des points ?</summary><ul>${BAREME.map(x => `<li>${esc(x[0])} : <b>${x[1]}</b> <span class="mute">(${esc(x[2])} maximum)</span></li>`).join("")}</ul><p class="small">Seules les activités faites dans l'appli comptent, avec un maximum par jour vérifié par le serveur : impossible de gonfler les chiffres.</p></details>
+      ${coursHtml()}
       ${adminHtml()}
       <div class="row" style="margin-top:10px"><a class="btn small" href="#analyse" style="text-decoration:none;padding:9px 14px;border-radius:12px">Compter mes pompes</a><a class="small" href="#rounds" style="padding:8px 12px">Lancer des rounds</a></div></div>`;
   }
+
+  // Séance collective : le coach affiche un code, les élèves présents le saisissent
+  let seance = null;
+  function coursHtml() {
+    const coach = window.STApp && STApp.canEdit;
+    return `<div class="dc-cours"><h4>📅 Cours collectif</h4>
+      <form id="dc-code" class="row" style="gap:8px"><input id="dc-c" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres donné par le coach" style="flex:1;min-width:0"><button class="btn small" type="submit">Valider</button></form>
+      <p class="small mute">Tu étais au cours ? Entre le code affiché par ton coach : ta présence et le travail de la séance (rounds, pompes, squats) sont ajoutés à ton score. Valable le jour du cours.</p><p class="note" id="dc-cout"></p>
+      ${coach ? `<details class="dc-lance"${seance ? " open" : ""}><summary><b>Coach : lancer une séance collective</b></summary>
+        ${seance ? `<div class="dc-bigcode">${esc(seance.code)}</div><p class="small" style="text-align:center">Affiche ce code à tes élèves. Valable jusqu'à ${new Date(seance.expire).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.</p><div id="dc-pres"></div><div class="row"><button type="button" class="small" id="dc-refresh">Actualiser les présents</button><button type="button" class="small" id="dc-newseance">Nouvelle séance</button></div>`
+        : `<form id="dc-sf"><label>Titre</label><input id="dc-st" maxlength="80" placeholder="Ex. Boxe débutants du lundi" required>
+          <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div><label>Rounds</label><input id="dc-sr" type="number" min="0" max="15" value="6"></div><div><label>Pompes</label><input id="dc-sp" type="number" min="0" max="300" value="50"></div><div><label>Squats</label><input id="dc-ss" type="number" min="0" max="400" value="50"></div></div>
+          <p class="note">Indique ce que chaque élève a fait pendant le cours. Plafonds : 15 rounds, 300 pompes, 400 squats par séance.</p><button class="btn" type="submit">Créer le code</button></form>`}</details>` : ""}</div>`;
+  }
+  async function presents() {
+    const el = $("dc-pres"); if (!el || !seance) return;
+    const r = await sb().rpc("app_seance_presents", { p_id: seance.id });
+    const l = r.data || []; el.innerHTML = `<p class="small"><b>${l.length} présent${l.length > 1 ? "s" : ""}</b>${l.length ? " : " + l.map(x => esc(x.pseudo)).join(", ") : ""}</p>`;
+  }
+  const CERR = { code_invalide: "Code inconnu ou expiré. Vérifie les chiffres avec ton coach.", deja_valide: "Tu as déjà validé ce cours 👍", trop_de_seances: "Maximum 2 cours collectifs par jour.", reserve_coach: "Réservé au coach." };
 
   function adminHtml() {
     if (!(window.STApp && STApp.canEdit)) return "";
@@ -76,7 +97,8 @@
       <form id="dc-f"><label for="dc-ps">Ton pseudo (visible par les autres, pas ton vrai nom)</label><input id="dc-ps" maxlength="24" required value="${esc(me ? me.pseudo : "")}" placeholder="Ex. Zena13">
       <label for="dc-club">Ton club</label><select id="dc-club"><option value="">Sans club (classement des combattants seulement)</option>${valid.map(c => `<option value="${esc(c.id)}"${me && me.club === c.nom ? " selected" : ""}>${esc(c.nom)}${c.ville ? " · " + esc(c.ville) : ""}</option>`).join("")}<option value="new">+ Mon club n'est pas dans la liste</option></select>
       <div id="dc-new" hidden><label for="dc-nn">Nom du club</label><input id="dc-nn" maxlength="60"><label for="dc-nv">Ville</label><input id="dc-nv" maxlength="40"><p class="note">Le club apparaîtra dans le classement une fois validé.</p></div>
-      <label class="row" style="margin-top:10px"><input type="checkbox" id="dc-ok" required style="width:auto;min-height:0"> J'accepte que mon pseudo, mon club et mes points de la semaine soient visibles des autres participants.</label>
+      <label class="row" style="margin-top:10px"><input type="checkbox" id="dc-notif" style="width:auto;min-height:0"> Recevoir les résultats du mois par e-mail (le 1er de chaque mois, désinscription possible à tout moment).</label>
+      <label class="row" style="margin-top:6px"><input type="checkbox" id="dc-ok" required style="width:auto;min-height:0"> J'accepte que mon pseudo, mon club et mes points de la semaine soient visibles des autres participants.</label>
       <div class="row" style="margin-top:10px"><button class="btn" type="submit">${me ? "Enregistrer" : "Je participe"}</button>${me ? `<button type="button" id="dc-cancel">Annuler</button><button type="button" id="dc-quit" class="small">Quitter le défi</button>` : ""}</div><p class="note" id="dc-out"></p></form>`;
   }
 
@@ -94,9 +116,24 @@
 
   document.addEventListener("change", e => { if (e.target.id === "dc-club") $("dc-new").hidden = e.target.value !== "new"; });
   document.addEventListener("submit", async e => {
+    if (e.target.id === "dc-code") {
+      e.preventDefault(); const out = $("dc-cout"), code = $("dc-c").value.replace(/\D/g, "");
+      if (code.length !== 6) { out.textContent = "Le code fait 6 chiffres."; return; }
+      const r = await sb().rpc("app_seance_valider", { p_code: code });
+      if (r.error) { const k = Object.keys(CERR).find(x => String(r.error.message).includes(x)); out.textContent = k ? CERR[k] : "Validation impossible. Réessaie."; return; }
+      const d = r.data; data = null; await render(); toast(`✅ ${d.titre} validé !`);
+      const o2 = $("dc-cout"); if (o2) o2.textContent = `Présence enregistrée : ${d.rounds} rounds, ${d.pompes} pompes, ${d.squats} squats ajoutés.`;
+      return;
+    }
+    if (e.target.id === "dc-sf") {
+      e.preventDefault();
+      const r = await sb().rpc("app_seance_creer", { p_titre: $("dc-st").value.trim(), p_rounds: +$("dc-sr").value || 0, p_pompes: +$("dc-sp").value || 0, p_squats: +$("dc-ss").value || 0, p_heures: 3 });
+      if (r.error) { toast("Création impossible."); return; }
+      seance = r.data; await render(); presents(); return;
+    }
     if (e.target.id !== "dc-f") return; e.preventDefault();
     const v = $("dc-club").value, out = $("dc-out");
-    const args = { p_pseudo: $("dc-ps").value.trim(), p_club: v && v !== "new" ? v : null, p_nouveau_club: v === "new" ? $("dc-nn").value.trim() : null, p_ville: v === "new" ? $("dc-nv").value.trim() : null };
+    const args = { p_notif: !!($("dc-notif") && $("dc-notif").checked), p_pseudo: $("dc-ps").value.trim(), p_club: v && v !== "new" ? v : null, p_nouveau_club: v === "new" ? $("dc-nn").value.trim() : null, p_ville: v === "new" ? $("dc-nv").value.trim() : null };
     if (v === "new" && !args.p_nouveau_club) { out.textContent = "Indique le nom du club."; return; }
     const r = await sb().rpc("app_defi_inscription", args);
     if (r.error) { const k = Object.keys(ERR).find(x => String(r.error.message).includes(x)); out.textContent = k ? ERR[k] : "Inscription impossible pour le moment. Réessaie."; return; }
@@ -105,6 +142,8 @@
   document.addEventListener("click", async e => {
     const b = e.target.closest("#dc-root button"); if (!b) return;
     if (b.dataset.cat) { cat = b.dataset.cat; render(); }
+    else if (b.id === "dc-refresh") presents();
+    else if (b.id === "dc-newseance") { seance = null; render(); }
     else if (b.id === "dc-edit") { editing = true; if (!clubs.length) await load(); render(); }
     else if (b.id === "dc-cancel") { editing = false; render(); }
     else if (b.dataset.ok) { await sb().from("app_clubs").update({ valide: true }).eq("id", b.dataset.ok); data = null; await load(); render(); }
