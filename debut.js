@@ -88,6 +88,32 @@
     { id: "commando", g: "Commando", ic: "⚔️", min: 45, tours: 7, b: [["Burpees", 50], ["Fentes sautées", 50], ["Pompes explosives", 50], ["Mountain climbers", 50], ["Shadow intensité combat", 90], ["Repos", 30]], d: "7 tours. Pour les combattants aguerris." },
     { id: "machine", g: "Machine de guerre", ic: "🔥", min: 55, tours: 8, b: [["Burpees", 60], ["Pompes", 60], ["Squats sautés", 60], ["Gainage planche", 60], ["Shadow intensité round de combat", 120], ["Repos", 30]], d: "8 tours. Le défi ultime des compétiteurs." }
   ];
+  // Séance pro « poids de corps » transmise par un coach (séries à répétitions)
+  const PRO = { t: "Séance pro : poids de corps", mat: "Barre de traction et barres parallèles (ou 2 chaises solides) pour les dips",
+    blocs: [
+      { n: "Pompes", ex: "Pompes", reps: [15, 30, 45, 60, 60, 45, 30, 60], rest: 45, k: "pompes" },
+      { n: "Tractions pronation", ex: "Tractions pronation", reps: [15, 13, 11, 9, 7, 5, 3, 1], rest: 45, k: "tractions" },
+      { n: "Tractions supination", ex: "Tractions supination", reps: [15, 13, 11, 9, 7, 5, 3, 1], rest: 45, k: "tractions" },
+      { n: "Tractions pronation serrées", ex: "Tractions pronation serrées", reps: [15, 13, 11, 9, 7, 5, 3, 1], rest: 45, k: "tractions" },
+      { n: "Dips", ex: "Dips", reps: [21, 19, 17, 15, 13, 11], rest: 45, k: "dips" },
+      { n: "Pompes mains à hauteur des épaules", ex: "Pompes mains à hauteur des épaules", reps: [10, 10, 10], rest: 40, k: "pompes" },
+      { n: "Pompes écartées", ex: "Pompes écartées", reps: [10, 10, 10], rest: 40, k: "pompes" },
+      { n: "Pompes diamant", ex: "Pompes diamant", reps: [10, 10, 10], rest: 40, k: "pompes" },
+      { n: "Muscle-ups", ex: "Muscle-ups", reps: [5, 5, 5, 5], rest: 45, k: "muscleups", alt: "Pas encore de muscle-up ? Fais des tractions explosives poitrine à la barre." },
+      { n: "Finisher tractions", ex: "Tractions pronation", reps: [10], rest: 60, k: "tractions" },
+      { n: "Abdos (45 s chacun)", time: [["Lever de jambes", 45], ["Jambes levées, touche les chevilles", 45], ["Massage genoux", 45], ["Pédalo", 45], ["Mountain climbers", 45], ["Crunchs croisés", 45], ["Gainage petits mouvements", 45]], rest: 15 }
+    ] };
+  let proHalf = false;
+  function proSteps() {
+    const f = x => proHalf ? Math.max(1, Math.round(x / 2)) : x, out = [["Échauffement : jumping jacks", 60, "time"], ["Mobilité épaules, coudes, poignets", 60, "time"], ["10 pompes lentes, 5 tractions faciles", 60, "time"]];
+    PRO.blocs.forEach((b, bi) => {
+      if (b.time) b.time.forEach(([n, sec], i) => { out.push([`${n} (abdos ${i + 1}/${b.time.length})`, sec, "time"]); if (i < b.time.length - 1) out.push(["Repos", b.rest, "time"]); });
+      else b.reps.forEach((r, i) => { out.push([`${b.ex} : ${f(r)} répétitions`, f(r), "reps", `${b.n} · série ${i + 1}/${b.reps.length}`, b.k, b.alt]); out.push(["Repos", b.rest, "time"]); });
+    });
+    return out.concat(CALME.map(c => [c[0], c[1], "time"]));
+  }
+  function proTotals() { const t = {}; PRO.blocs.forEach(b => (b.reps || []).forEach(r => { const v = proHalf ? Math.max(1, Math.round(r / 2)) : r; t[b.k] = (t[b.k] || 0) + v; })); return t; }
+
   const GRADES = [[12, "🔥 Machine de guerre"], [8, "⚔️ Commando"], [4, "🎖️ Soldat"], [1, "🪖 Recrue"]];
   const moisKey = () => new Date().toISOString().slice(0, 7);
   const cmdCount = () => (st.cmd && st.cmd[moisKey()]) || 0;
@@ -95,6 +121,16 @@
     const b = [...ECHAUF];
     for (let t = 1; t <= c.tours; t++) c.b.forEach(([n, sec], k) => { const last = t === c.tours && k === c.b.length - 1; if (last && /^repos/i.test(n)) return; b.push([`${n}${k === 0 ? ` (tour ${t}/${c.tours})` : ""}`, sec]); });
     return b.concat(CALME);
+  }
+  function proHtml(lock) {
+    const t = proTotals();
+    return `<div class="db-c db-pro"><div class="db-c-h"><span class="db-ic">🏋️</span><span><b>${esc(PRO.t)}</b><span class="small mute">Séance de coach, à répétitions · environ ${proHalf ? "45" : "75"} min</span></span></div>
+      <p class="small"><b>Volume :</b> ${t.pompes} pompes · ${t.tractions} tractions · ${t.dips} dips · ${t.muscleups} muscle-ups · 7 exercices d'abdos.</p>
+      <p class="small"><b>Matériel :</b> ${esc(PRO.mat)}.</p>
+      <details class="small"><summary>Voir le détail</summary><ul>${PRO.blocs.map(b => `<li><b>${esc(b.n)}</b> : ${b.time ? b.time.map(x => esc(x[0])).join(", ") + " (45 s chacun)" : b.reps.map(r => proHalf ? Math.max(1, Math.round(r / 2)) : r).join(" / ")} <span class="mute">· récup ${b.rest} s</span></li>`).join("")}</ul></details>
+      <label class="row small" style="margin:6px 0"><input type="checkbox" id="db-half" style="width:auto;min-height:0"${proHalf ? " checked" : ""}> Version allégée (répétitions divisées par 2)</label>
+      <p class="small mute">Tu fais ta série à ton rythme, puis tu appuies sur « Série faite » : le repos se lance tout seul et la voix t'annonce la suite.</p>
+      <button type="button" class="btn" data-pro="1" ${lock ? "disabled" : ""}>▶ Lancer la séance pro</button></div>`;
   }
   function commandoHtml() {
     const niv = ((A().S || {}).profil || {}).niv || "", debutant = /débutant/i.test(niv) || !niv, isch = blessIschio(), n = cmdCount();
@@ -105,6 +141,7 @@
       <p>Les séances que donnent les coachs aux combattants aguerris : intensité militaire, guidées à la voix, avec échauffement et retour au calme. Chaque défi terminé rapporte <b>100 points</b> à ton club (1 par jour).</p>
       <div class="db-grade"><span>Ton grade ce mois-ci</span><b>${esc(grade)}</b><span class="small mute">${n} défi${n > 1 ? "s" : ""} terminé${n > 1 ? "s" : ""} · Recrue 1 · Soldat 4 · Commando 8 · Machine de guerre 12</span></div>
       ${lock || `<label class="row small" style="margin:8px 0"><input type="checkbox" id="db-cmdok" style="width:auto;min-height:0"${st.cmdok ? " checked" : ""}> Je suis en bonne santé, sans blessure en cours, et j'arrête immédiatement en cas de douleur, vertige ou malaise.</label>`}</div>
+      ${proHtml(lock)}
       <div class="db-cmds">${COMMANDO.map(c => `<div class="db-c"><div class="db-c-h"><span class="db-ic">${c.ic}</span><span><b>${esc(c.g)}</b><span class="small mute">${c.min} min environ · ${esc(c.d)}</span></span></div>
         <p class="small">${c.b.filter(x => !/^repos/i.test(x[0])).map(x => `${esc(x[0])} ${x[1]} s`).join(" · ")}</p>
         <button type="button" class="${c.id === "machine" ? "btn" : ""}" data-cmd="${c.id}" ${lock ? "disabled" : ""}>▶ Lancer le défi ${esc(c.g)}</button></div>`).join("")}</div>
@@ -143,17 +180,28 @@
   function next() {
     R.i++; R.prep = false; R.cd = 99;
     if (R.i >= R.blocks.length) return finish();
-    const [txt, sec] = R.blocks[R.i]; R.t0 = performance.now(); R.dur = sec;
+    const [txt, sec, kind, sub, , alt] = R.blocks[R.i]; R.t0 = performance.now(); R.dur = sec;
+    R.reps = kind === "reps";
+    if (R.reps) {
+      R.dur = 1e9; beep(990, .25);
+      $("db-ph").textContent = txt; $("db-ph").className = "db-ph";
+      $("db-clk").innerHTML = `<button type="button" class="btn db-done" id="db-setok">✓ Série faite</button>`;
+      const nx = R.blocks.slice(R.i + 1).find(b => b[2] === "reps");
+      $("db-nx").innerHTML = esc(sub || "") + (alt ? `<br><span class="small">${esc(alt)}</span>` : "") + (nx ? `<br>Ensuite : ${esc(nx[0])}` : "");
+      say(txt.replace(":", ","));
+      return;
+    }
     const rest = /^repos/i.test(txt); beep(rest ? 520 : 990, .25);
     $("db-ph").textContent = txt; $("db-ph").className = "db-ph" + (rest ? " rest" : "");
     const nx = R.blocks[R.i + 1]; $("db-nx").textContent = nx ? "Ensuite : " + nx[0] : "Dernier exercice !";
     say(rest ? (nx ? `Repos. Ensuite : ${nx[0]}` : "Repos") : txt);
   }
   function tick() {
-    if (!R || R.paused) return;
+    if (!R || R.paused || R.reps) return;
     const el = (performance.now() - R.t0) / 1000, left = Math.max(0, R.dur - el), s = Math.ceil(left);
     $("db-clk").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    const tot = R.blocks.reduce((a, b) => a + b[1], 0), done = R.blocks.slice(0, Math.max(0, R.i)).reduce((a, b) => a + b[1], 0) + (R.prep ? 0 : el);
+    const w = b => b[2] === "reps" ? b[1] * 3 : b[1];
+    const tot = R.blocks.reduce((a, b) => a + w(b), 0), done = R.blocks.slice(0, Math.max(0, R.i)).reduce((a, b) => a + w(b), 0) + (R.prep ? 0 : el);
     $("db-prog").style.width = Math.min(100, 100 * done / tot) + "%";
     if (left <= 3 && left > 0 && s < R.cd) { R.cd = s; beep(660, .07); if (R.prep) say(String(s)); }
     if (!R.prep && R.i >= 0 && !/^repos/i.test(R.blocks[R.i][0]) && R.dur >= 30 && !R.half && el >= R.dur / 2) { R.half = true; say("Moitié, continue !"); }
@@ -235,6 +283,12 @@
     else if (b.dataset.done != null) { st.done[+b.dataset.done] = true; persist(); openStep = Math.min(+b.dataset.done + 1, ETAPES.length - 1); render(); }
     else if (b.dataset.niv) { niv = b.dataset.niv; render(); }
     else if (b.dataset.circ) { circ = b.dataset.circ; render(); }
+    else if (b.dataset.pro) {
+      if (!st.cmdok) { const c = $("db-cmdok"); if (c) { c.closest("label").classList.add("db-shake"); setTimeout(() => c.closest("label").classList.remove("db-shake"), 600); } return; }
+      const t = proTotals();
+      play(PRO.t, proSteps(), () => { st.cmd = st.cmd || {}; st.cmd[moisKey()] = cmdCount() + 1; persist(); try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "commando", n: 1 } })); } catch (e) { }
+        setTimeout(() => { const f = document.querySelector(".db-fin p"); if (f) f.innerHTML = `Séance pro terminée : ${t.pompes} pompes, ${t.tractions} tractions, ${t.dips} dips, ${t.muscleups} muscle-ups. Respect ! 💪 Bois, mange, et étire-toi.`; }, 50); });
+    }
     else if (b.dataset.cmd) {
       if (!st.cmdok) { const c = $("db-cmdok"); if (c) { c.closest("label").classList.add("db-shake"); setTimeout(() => c.closest("label").classList.remove("db-shake"), 600); } return; }
       const c = COMMANDO.find(x => x.id === b.dataset.cmd);
@@ -243,9 +297,11 @@
     else if (b.id === "db-go") play(`Renfo : ${CIRCUITS[circ].n}`, renfoBlocks(), () => { st.renfo++; persist(); try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "renfo", n: 1 } })); } catch (e) { } });
     else if (b.id === "db-x") { stop(); $("db-player").hidden = true; render(); }
     else if (b.id === "db-pause" && R) { if (R.paused) { R.t0 = performance.now() - R.pel * 1000; R.paused = false; b.textContent = "Pause"; } else { R.pel = (performance.now() - R.t0) / 1000; R.paused = true; b.textContent = "Reprendre"; try { speechSynthesis.cancel(); } catch (er) { } } }
+    else if (b.id === "db-setok" && R && R.reps) { R.reps = false; R.half = true; next(); }
+    else if (b.id === "db-skip" && R && R.reps) { R.reps = false; next(); }
     else if (b.id === "db-skip" && R) { R.t0 = performance.now() - R.dur * 1000; R.paused = false; }
   });
-  document.addEventListener("change", e => { if (e.target.id === "db-cmdok") { st.cmdok = e.target.checked; persist(); } if (e.target.id === "db-voice") { voiceOn = e.target.checked; if (!voiceOn) try { speechSynthesis.cancel(); } catch (er) { } } });
+  document.addEventListener("change", e => { if (e.target.id === "db-half") { proHalf = e.target.checked; render(); return; } if (e.target.id === "db-cmdok") { st.cmdok = e.target.checked; persist(); } if (e.target.id === "db-voice") { voiceOn = e.target.checked; if (!voiceOn) try { speechSynthesis.cancel(); } catch (er) { } } });
   addEventListener("hashchange", () => { if (location.hash === "#debuter") render(); else stop(); });
   window.STDebut = { render, progress: () => ETAPES.filter((_, i) => st.done[i]).length + "/" + ETAPES.length };
   if (location.hash === "#debuter") render();
