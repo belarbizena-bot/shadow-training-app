@@ -2,7 +2,7 @@
 // Expose window.claude.use(nom) avec la même interface que celle utilisée par app.js.
 {
 const C = window.ST_CONFIG;
-const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce" } });
+const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "implicit" } });
 window.ST_SB = sb;
 const $ = id => document.getElementById(id);
 let session = null, isStaff = false, readyResolve;
@@ -40,6 +40,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (error) $("gate-msg").textContent = "Envoi impossible pour le moment. Réessaie dans quelques minutes.";
     else showGate("sent");
   };
+  $("gate-verify").onclick = async () => {
+    const email = $("gate-email").value.trim(), token = $("gate-otp").value.replace(/\s/g, "");
+    if (!/^\d{6,10}$/.test(token)) { $("gate-msg").textContent = "Le code contient uniquement des chiffres."; return; }
+    $("gate-verify").disabled = true;
+    const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    $("gate-verify").disabled = false;
+    if (error) $("gate-msg").textContent = "Code incorrect ou expiré. Redemande un e-mail.";
+  };
+  $("gate-again").onclick = () => showGate("mail");
   $("gate-redeem").onclick = async () => {
     const code = $("gate-code").value.trim();
     if (code.length < 8) { $("gate-msg").textContent = "Code trop court."; return; }
