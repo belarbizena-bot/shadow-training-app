@@ -40,6 +40,19 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .chrome{background:linear-gradient(180deg,#ffffff 0%,#d9d9de 45%,#8d8d96 55%,#f2f2f5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,40,30,.55))}
 .view{display:none;padding:22px 0 30px}.view.on{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Analyse sans IA (live.js) */
+.an-modes{display:flex;gap:8px;margin:6px 0 12px}.an-modes button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--mute);font:600 15px Barlow,sans-serif;cursor:pointer}
+.an-modes button.on{color:#fff;border-color:var(--red);box-shadow:inset 0 -2px 0 var(--red)}
+.an-stage{position:relative;border-radius:14px;overflow:hidden;background:#000;margin-top:12px}
+.an-stage video,.an-stage canvas{display:block;width:100%;height:auto}.an-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.an-stage.mirror video,.an-stage.mirror canvas{transform:scaleX(-1)}
+.an-alert{position:absolute;left:8px;right:8px;top:8px;padding:10px 12px;border-radius:10px;background:rgba(224,22,27,.92);color:#fff;font-weight:700;opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none}
+.an-alert.on{opacity:1;transform:none}
+.an-timer{position:absolute;right:10px;bottom:8px;font:700 22px Barlow,sans-serif;color:#fff;text-shadow:0 0 8px #000}
+.an-safe{border:1px solid #5a3a1a;background:#1d140c;color:#f3c99a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+#an-json{white-space:pre-wrap;font:12px/1.4 ui-monospace,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:280px;overflow:auto}
+.btn.stop{background:linear-gradient(#444,#222)}
 </style>
 </head>
 <body>
@@ -211,6 +224,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <div class="grid g2">
     <div class="card">
       <h2 class="chrome">Analyse vidéo</h2>
+      <a class="btn" href="#analyse" style="display:block;text-align:center;margin:6px 0 12px;text-decoration:none">🎥 Correction en direct ou vidéo 30 s, sans IA, gratuite</a>
       <p class="mute">Filme-toi 5 à 20 secondes, de face ou de trois-quarts, en entier dans l'image. Ton squelette est détecté sur ton téléphone (MediaPipe), puis le coach IA analyse ta technique image par image.</p>
       <div class="drop" id="v-drop">
         <input type="file" id="v-file" accept="video/*" style="display:none">
@@ -248,6 +262,37 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .call{min-height:70px;text-align:center;font-family:"Barlow Condensed";font-size:clamp(28px,7vw,40px);color:var(--glow);text-shadow:0 0 18px rgba(255,110,60,.55)}
 .preset{display:flex;gap:8px;flex-wrap:wrap}
 </style>
+<section class="view" id="v-analyse">
+  <div style="max-width:760px;margin:0 auto">
+    <h2 class="chrome">Analyse sans IA</h2>
+    <p class="mute small">Le squelette est détecté sur ton appareil. Aucune image ni vidéo n'est envoyée ni enregistrée.</p>
+    <div class="an-safe">⚠️ Outil pédagogique : ce n'est pas un diagnostic médical. Arrête immédiatement en cas de douleur aiguë. Dégage l'espace autour de toi avant de frapper.</div>
+    <div class="card">
+      <div class="an-modes" id="an-modes"><button data-m="live">🎥 Caméra en direct</button><button data-m="up">📁 Vidéo (30 s max)</button></div>
+      <label for="an-disc">Discipline</label><select id="an-disc"></select>
+      <div id="an-live">
+        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn" id="an-cam">Ouvrir la caméra</button><button class="ghost" id="an-flip">Changer de caméra</button><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)"><input type="checkbox" id="an-sound" checked style="width:auto"> Bip d'alerte</label></div>
+        <button class="btn" id="an-round" disabled style="width:100%;margin-top:12px">Démarrer le round</button>
+      </div>
+      <div id="an-up" hidden>
+        <input type="file" id="an-file" accept="video/*" style="display:none">
+        <button class="btn" id="an-pick" style="margin-top:12px">Choisir ou filmer une vidéo</button>
+        <p class="small" id="an-upinfo"></p>
+        <button class="btn" id="an-upgo" disabled style="width:100%">Analyser</button>
+        <div class="prog"><i id="an-bar"></i></div>
+      </div>
+      <p class="small" id="an-st" style="margin:10px 0 0"></p>
+      <div class="an-stage" id="an-stage" hidden><video id="an-video" muted playsinline></video><canvas id="an-canvas"></canvas><div class="an-alert" id="an-alert"></div><div class="an-timer" id="an-timer"></div></div>
+    </div>
+    <div class="card" id="an-out" hidden style="margin-top:14px">
+      <h3>Résumé du round</h3>
+      <div id="an-coach"></div>
+      <label>Données du round (sans image ni vidéo)</label>
+      <pre id="an-json"></pre>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ghost" id="an-copy">Copier le JSON</button><button class="ghost" id="an-dl">Télécharger</button><button class="btn" id="an-again">Recommencer</button></div>
+    </div>
+  </div>
+</section>
 <section class="view" id="v-rounds">
   <div class="grid g2">
     <div class="card" style="text-align:center">
@@ -449,12 +494,13 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=7"></script>
-<script src="backend.js?v=7"></script>
-<script src="data.js?v=7"></script>
-<script src="legal.js?v=7"></script>
-<script src="anim.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script type="module" src="pose.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="backend.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="legal.js?v=8"></script>
+<script src="anim.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script type="module" src="pose.js?v=8"></script>
+<script type="module" src="live.js?v=8"></script>
 </body>
 </html>
