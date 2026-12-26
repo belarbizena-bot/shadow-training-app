@@ -42,7 +42,8 @@ function show(k) {
   if (!ALLVIEWS.includes(k) || (k === "club" && !canEdit)) k = "accueil";
   S.tab = k;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + k));
-  document.querySelectorAll("[data-k]").forEach(a => a.classList.toggle("on", a.dataset.k === k));
+  const navK = k === "analyse" ? "video" : k;
+  document.querySelectorAll("[data-k]").forEach(a => a.classList.toggle("on", a.dataset.k === navK));
   window.scrollTo(0, 0);
   if (k === "progres") drawChart();
   if (k === "video") warmPose();
@@ -186,10 +187,10 @@ let poseTried = false;
 function warmPose() {
   if (poseTried) return; const el = $("v-mp"); if (!el) return;
   if (!window.STPose) { el.textContent = "Détecteur de posture : chargement…"; addEventListener("stpose-ready", warmPose, { once: true }); setTimeout(() => { if (!window.STPose) el.textContent = "Détecteur de posture indisponible ici : le squelette sera estimé par l'IA."; }, 15000); return; }
-  poseTried = true; el.textContent = "Détecteur de posture : chargement (environ 20 Mo la première fois)…";
+  poseTried = true; el.textContent = "Détecteur de posture : chargement (environ 9 Mo la première fois, ensuite c'est gardé sur ton téléphone)…";
   const t0 = performance.now();
   window.STPose.load().then(() => { el.textContent = `Détecteur de posture prêt ✓ (calcul sur ton téléphone, ${Math.round((performance.now() - t0) / 100) / 10} s)`; el.style.color = "var(--ok)"; })
-    .catch(e => { el.textContent = "Détecteur de posture indisponible ici : le squelette sera estimé par l'IA. (" + String(e && e.message || e).slice(0, 80) + ")"; });
+    .catch(e => { console.warn("MediaPipe", e); el.textContent = "Détecteur de posture indisponible ici : le squelette sera estimé par l'IA."; });
 }
 let base = [];
 $("v-pick").onclick = () => $("v-file").click();
@@ -471,7 +472,7 @@ function renderLogs() {
   const exs = [...new Set(S.logs.map(l => l.ex))];
   const cur = $("g-pick").value;
   $("g-pick").innerHTML = exs.length ? opts(exs, exs.includes(cur) ? cur : exs[exs.length - 1]) : `<option>Aucune donnée</option>`;
-  $("g-rec").innerHTML = exs.length ? exs.map(x => { const vs = S.logs.filter(l => l.ex === x).map(l => l.val); const best = /Poids de corps/.test(x) ? vs[vs.length - 1] : Math.max(...vs); return `<div><span class="small mute">${esc(x)}</span><b>${esc(best)}</b><span class="note">${/Poids de corps/.test(x) ? "dernier" : "record"}</span></div>`; }).join("") : `<p class="mute">Aucune perf pour l'instant.</p>`;
+  $("g-rec").innerHTML = exs.length ? exs.map(x => { const vs = S.logs.filter(l => l.ex === x).map(l => l.val); const best = /Poids de corps/.test(x) ? vs[vs.length - 1] : Math.max(...vs); return `<div><span class="small mute">${esc(x)}</span><b>${esc(best)}</b><span class="note">${/Poids de corps/.test(x) ? "dernier" : "record"}</span></div>`; }).join("") : `<div class="defi1"><b>🔥 Ton premier défi</b><p>Fais 3 rounds de 2 minutes de shadow boxing aujourd'hui. Va au bout avec le minuteur : la séance s'ajoute toute seule ici.</p><a class="btn small" href="#rounds" style="text-decoration:none">Lancer le minuteur</a></div>`;
   $("g-log").innerHTML = S.logs.slice().reverse().slice(0, 60).map(l => `<li><span><b>${esc(l.ex)}</b> · ${esc(l.val)}<br><span class="note">${fmtDate(l.ts)}${l.note ? " · " + esc(l.note) : ""}</span></span><button class="ghost small" data-del="${esc(l.id)}" aria-label="Supprimer">✕</button></li>`).join("") || `<li class="mute">Rien pour l'instant.</li>`;
   drawChart();
 }
@@ -778,3 +779,6 @@ async function boot() {
 const h = window.claude?.hot;
 if (h && h.ready) h.ready(start); else start(h?.data ?? {});
 }
+
+// Bouton « Analyse détaillée » : descend jusqu'à la zone d'envoi de vidéo
+(() => { const b = document.getElementById("v-goia"); if (b) b.onclick = () => { const d = document.getElementById("v-drop"); if (d) { d.scrollIntoView({ behavior: "smooth", block: "center" }); d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 1200); } }; })();

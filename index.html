@@ -84,24 +84,38 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <!-- ACCUEIL -->
 <style>
 .acc-top{display:grid;gap:16px}@media(min-width:900px){.acc-top{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch}.acc-top .tiles{grid-template-columns:1fr 1fr;align-content:stretch}}
-.hero{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:1280/977;background:#000 url(hero.jpg) center top/cover;box-shadow:0 30px 80px -30px rgba(224,22,27,.5)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(9,9,12,.95))}
+.hero{position:relative;border-radius:22px;overflow:hidden;width:100%;aspect-ratio:1280/727;min-height:260px;background:#000 url(hero-ring.jpg) center bottom/cover;box-shadow:0 30px 80px -30px rgba(224,22,27,.5)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,12,.75),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 50%,rgba(9,9,12,.95))}
+.hero .tag{position:absolute;top:14px;left:16px;right:16px;z-index:1;font-family:"Barlow Condensed";font-weight:700;font-size:clamp(18px,4.6vw,26px);letter-spacing:.5px;text-transform:uppercase;color:#fff;text-shadow:0 0 18px rgba(255,80,40,.7)}
 .hero .over{position:absolute;left:0;right:0;bottom:0;padding:14px;z-index:1;display:flex;gap:8px;align-items:flex-end}
-.hero .stat{flex:1}
+.hero .stat{flex:1;min-width:0}
+.hero .stat span{overflow-wrap:anywhere}
 .stat{background:rgba(14,14,18,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,120,70,.35);border-radius:14px;padding:8px 14px}
 .stat b{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1;color:var(--glow)}
 .stat span{font-size:13px;color:#ddd}
 @media(max-width:500px){.stat b{font-size:24px}.stat span{font-size:11px;line-height:1.25;display:block}.stat{padding:7px 9px}.hero .over{padding:10px;gap:6px;align-items:stretch}}
 .tiles{grid-template-columns:1fr 1fr}
-.tiles a{display:block;text-decoration:none;color:inherit;background:linear-gradient(160deg,#1b1418,#141418 60%);border:1px solid #2e2228;border-radius:16px;padding:16px}
+.tiles a{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:linear-gradient(160deg,#1b1418,#141418 60%);border:1px solid #2e2228;border-radius:16px;padding:16px}
 .tiles a:hover{border-color:var(--red)}
+.vchoice{display:grid;gap:10px;margin-bottom:16px}@media(min-width:560px){.vchoice{grid-template-columns:1fr 1fr}}
+.vc{display:flex;flex-direction:column;gap:6px;text-align:left;text-decoration:none;color:inherit;background:#141418;border:1px solid #2e2228;border-radius:16px;padding:14px 16px;position:relative;font:inherit;cursor:pointer;min-height:0}
+.vc b{font-family:"Barlow Condensed";font-size:21px}.vc>span:last-child{font-size:13.5px;color:var(--mute);line-height:1.4}
+.vc.free{border-color:rgba(255,90,60,.6);background:linear-gradient(160deg,#2a1210,#141418 70%);box-shadow:0 0 24px -8px rgba(255,60,30,.5)}
+.vc:hover{border-color:var(--red)}
+.vc-badge{position:absolute;top:10px;right:12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:99px;background:#1f7a3a;color:#fff}.vc-badge.ia{background:#3a2a6a}
 .tiles b{font-family:"Barlow Condensed";font-size:22px;display:block}
+.tiles .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(224,22,27,.14);border:1px solid rgba(255,90,60,.35)}
+.tiles .ti svg{width:22px;height:22px;fill:none;stroke:var(--glow);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles .go{margin-top:auto;padding-top:6px;color:var(--glow);font-weight:600;font-size:14px}
+.tiles a:hover .go{text-decoration:underline}
+@media(min-width:900px){.tiles a{padding:20px;justify-content:flex-start}}
 .plan .wk{border-left:3px solid var(--red);padding-left:12px;margin:14px 0}
 .plan .s{background:#111116;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
 </style>
 <section class="view" id="v-accueil">
  <div class="acc-top">
   <div class="hero" role="img" aria-label="Bannière Shadow Training : gants de boxe suspendus devant un ring et combattant en hologramme orange">
+    <div class="tag">Ton coach IA de tous les sports de combat</div>
     <div class="over">
       <div class="stat"><b id="h-sem">0</b><span>séances cette semaine</span></div>
       <div class="stat"><b id="h-rounds">0</b><span>rounds au total</span></div>
@@ -109,10 +123,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
     </div>
   </div>
   <div class="grid tiles">
-    <a href="#coach"><b>Coach IA</b><span class="mute small">Pose ta question : technique, programme, récup, nutrition</span></a>
-    <a href="#video"><b>Analyse vidéo</b><span class="mute small">Filme-toi, l'IA corrige ta garde et tes appuis</span></a>
-    <a href="#rounds"><b>Minuteur de rounds</b><span class="mute small">Les enchaînements annoncés à voix haute</span></a>
-    <a href="#progres"><b>Progrès et défis</b><span class="mute small">Tes records, ta courbe, le classement du club</span></a>
+    <a href="#coach"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><b>Coach IA</b><span class="mute small">Pose ta question : technique, programme, récup, nutrition</span><span class="go">Ouvrir →</span></a>
+    <a href="#video"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg></span><b>Analyse vidéo</b><span class="mute small">Correction en direct gratuite ou analyse détaillée par l'IA</span><span class="go">Ouvrir →</span></a>
+    <a href="#rounds"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg></span><b>Minuteur de rounds</b><span class="mute small">Les enchaînements annoncés à voix haute</span><span class="go">Ouvrir →</span></a>
+    <a href="#progres"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg></span><b>Progrès et défis</b><span class="mute small">Tes records, ta courbe, le classement du club</span><span class="go">Ouvrir →</span></a>
   </div>
  </div>
   <style>
@@ -185,8 +199,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .m .src{margin-top:8px;font-size:13px}
 .compose{display:flex;gap:8px;margin-top:10px}
 .compose textarea{min-height:48px;max-height:140px;resize:none}
-.sugs{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
-.sugs button{flex:none;font-size:14px}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.sugs button{flex:0 1 auto;font-size:13.5px;min-height:38px;padding:6px 12px;text-align:left}
 </style>
 <section class="view" id="v-coach">
   <div class="grid coachg">
@@ -226,7 +240,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <div class="grid g2">
     <div class="card">
       <h2 class="chrome">Analyse vidéo</h2>
-      <a class="btn" href="#analyse" style="display:block;text-align:center;margin:6px 0 12px;text-decoration:none">🎥 Correction en direct ou vidéo 30 s, sans IA, gratuite</a>
+      <p class="mute small" style="margin:4px 0 10px">Choisis ton mode :</p>
+      <div class="vchoice">
+        <a href="#analyse" class="vc free"><span class="vc-badge">Gratuit</span><b>⚡ Correction en direct</b><span>Caméra ou vidéo de 30 s. Alertes garde basse, coude, équilibre. Rien n'est envoyé.</span></a>
+        <button type="button" class="vc" id="v-goia"><span class="vc-badge ia">IA</span><b>🤖 Analyse détaillée</b><span>Le coach IA étudie 6 images clés et te donne des conseils précis.</span></button>
+      </div>
       <p class="mute">Filme-toi 5 à 20 secondes, de face ou de trois-quarts, en entier dans l'image. Ton squelette est détecté sur ton téléphone (MediaPipe), puis le coach IA analyse ta technique image par image.</p>
       <div class="drop" id="v-drop">
         <input type="file" id="v-file" accept="video/*" style="display:none">
@@ -266,7 +284,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 </style>
 <section class="view" id="v-analyse">
   <div style="max-width:760px;margin:0 auto">
-    <h2 class="chrome">Analyse sans IA</h2>
+    <a href="#video" class="small" style="color:var(--mute);text-decoration:none">← Retour à Vidéo</a>
+    <h2 class="chrome">Correction en direct</h2>
     <p class="mute small">Le squelette est détecté sur ton appareil. Aucune image ni vidéo n'est envoyée ni enregistrée.</p>
     <div class="an-safe">⚠️ Outil pédagogique : ce n'est pas un diagnostic médical. Arrête immédiatement en cas de douleur aiguë. Dégage l'espace autour de toi avant de frapper.</div>
     <div class="card">
@@ -323,6 +342,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <style>
 .rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .rec div{background:#111116;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.defi1{grid-column:1/-1;background:linear-gradient(160deg,#2a1210,#141418 70%)!important;border-color:rgba(255,90,60,.5)!important;padding:14px 16px!important}.defi1 b{font-size:22px!important;color:#fff!important}.defi1 a{display:inline-block;padding:9px 16px;border-radius:12px;font-size:14px}.defi1 p{margin:6px 0 10px;color:var(--ink);font-size:14.5px}
+.drop.flash{border-color:var(--red2);box-shadow:0 0 0 3px rgba(255,60,30,.35);transition:box-shadow .3s}
 .rec b{display:block;font-family:"Barlow Condensed";font-size:30px;color:var(--glow);line-height:1.1}
 #g-chart{width:100%;height:220px;display:block}
 .log li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #22222a;padding:8px 0}
@@ -343,7 +364,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       <label for="g-note">Note (ressenti, détails)</label><input id="g-note" maxlength="140" placeholder="Ex. bonne forme, garde mieux tenue">
       <div class="row" style="margin-top:12px"><button class="btn" id="g-add">Ajouter</button><span class="note" id="g-msg"></span></div>
       <h3 style="margin-top:18px">Mes records</h3>
-      <div class="rec" id="g-rec"><p class="mute">Aucune perf pour l'instant.</p></div>
+      <div class="rec" id="g-rec"></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h3>Ma courbe</h3><select id="g-pick" style="width:auto"></select></div>
@@ -500,9 +521,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <script src="data.js?v=17"></script>
 <script src="legal.js?v=17"></script>
 <script src="anim.js?v=17"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=28"></script>
 <script type="module" src="pose.js?v=17"></script>
 <script type="module" src="live.js?v=17"></script>
 <script type="module" src="viewer3d.js?v=26"></script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>
 </html>
