@@ -532,7 +532,7 @@ $("d-add").onclick = async () => {
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
   const list = ST.techniques.filter(t => (!d || t.d.includes(d)) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));
-  $("t-list").innerHTML = list.map(t => `<article class="tech">${window.STAnim && STAnim.has(t.n) ? `<canvas class="holo" data-anim="${esc(t.n)}" role="img" aria-label="Animation hologramme : ${esc(t.n)}"></canvas><div class="note" style="text-align:center">Points et lignes blancs : le squelette tel que MediaPipe le voit · angles en degrés · touche pour la vitesse réelle</div>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
+  $("t-list").innerHTML = list.map(t => `<article class="tech">${window.STAnim && STAnim.has(t.n) ? `<canvas class="holo" data-anim="${esc(t.n)}" role="img" aria-label="Animation hologramme : ${esc(t.n)}"></canvas><div class="note" style="text-align:center">Points et lignes blancs : le squelette tel que MediaPipe le voit · angles en degrés · touche pour la vitesse réelle</div>` : ""}${CLIP3D[t.n] ? `<button class="btn" data-3d="${esc(CLIP3D[t.n])}" data-n="${esc(t.n)}" style="width:100%;margin:8px 0">🥊 Voir le combattant en 3D</button>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
     <div class="k">Étapes</div><ol>${t.etapes.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
     <div class="k">Erreurs fréquentes</div><ul>${t.erreurs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <div class="k">Image à garder en tête</div><p class="small">« ${esc(t.consigne)} »</p>
@@ -691,6 +691,20 @@ const L = window.ST_LEGAL;
 const dl = arr => arr.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("");
 $("lg-ment").innerHTML = dl(L.mentions); $("lg-cgu").innerHTML = dl(L.cgu); $("lg-priv").innerHTML = dl(L.privacy);
 $("lg-ver").textContent = `Version ${L.version}, mise à jour le ${L.maj}.`; $("ft-ver").textContent = L.version; $("cs-ver").textContent = L.version;
+
+// ---------- Combattant 3D (animations Meshy) ----------
+const CLIP3D = {
+  "La garde et la position": "Boxing_Guard_Prep_Straight_Punch",
+  "Direct bras arrière (cross)": "Boxing_Guard_Prep_Straight_Punch",
+  "Coup de pied circulaire (middle kick)": "Roundhouse_Kick",
+  "Bandal chagui (taekwondo)": "Roundhouse_Kick",
+  "Teep (coup de pied de face repoussant)": "Boxing_Guard_Right_Straight_Kick",
+  "Mae-geri et gyaku-zuki (karaté)": "Boxing_Guard_Right_Straight_Kick",
+  "Clinch (muay-thaï)": "Boxing_Guard_Step_Knee_Strike",
+  "Shadow boxing efficace": "Punch_Combo"
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-3d]"); if (!b) return; if (window.STView3D) STView3D.open(b.dataset["3d"], b.dataset.n); else alertNo3D(); });
+function alertNo3D() { const m = document.createElement("p"); m.className = "note"; m.textContent = "La 3D se charge, réessaie dans un instant."; document.getElementById("t-list").prepend(m); setTimeout(() => m.remove(), 2500); }
 
 // ---------- Consentements au premier lancement ----------
 function csMissing() { const age = $("cs-age").value; if (!$("cs-cgu").checked) return "Coche la première case (conditions d'utilisation)."; if (!$("cs-med").checked) return "Coche la deuxième case (conseils généraux, pas un médecin)."; if (!age) return "Choisis ton âge dans la liste « Ton âge »."; if (age === "-15" && !$("cs-parent").checked) return "Il faut l'accord d'un parent pour les moins de 15 ans."; return ""; }
