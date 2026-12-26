@@ -532,13 +532,13 @@ $("d-add").onclick = async () => {
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
   const list = ST.techniques.filter(t => (!d || t.d.includes(d)) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));
-  $("t-list").innerHTML = list.map(t => `<article class="tech">${window.STAnim && STAnim.has(t.n) ? `<canvas class="holo" data-anim="${esc(t.n)}" role="img" aria-label="Animation hologramme : ${esc(t.n)}"></canvas><div class="note" style="text-align:center">Points et lignes blancs : le squelette tel que MediaPipe le voit · angles en degrés · touche pour la vitesse réelle</div>` : ""}${CLIP3D[t.n] ? `<button class="btn" data-3d="${esc(CLIP3D[t.n])}" data-n="${esc(t.n)}" style="width:100%;margin:8px 0">🥊 Voir le combattant en 3D</button>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
+  $("t-list").innerHTML = list.map(t => `<article class="tech">${CLIP3D[t.n] ? `<div class="v3box" data-v3="${esc(CLIP3D[t.n])}" role="button" aria-label="Voir le boxeur néon : ${esc(t.n)}"></div>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
     <div class="k">Étapes</div><ol>${t.etapes.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
     <div class="k">Erreurs fréquentes</div><ul>${t.erreurs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <div class="k">Image à garder en tête</div><p class="small">« ${esc(t.consigne)} »</p>
     <div class="k">Exercice éducatif</div><p class="small">${esc(t.educatif)}</p>
     <button class="small" data-ask="${esc(t.n)}">Demander au coach</button></article>`).join("") || `<p class="mute">Aucune technique trouvée.</p>`;
-  if (window.STAnim) document.querySelectorAll("canvas[data-anim]").forEach(c => STAnim.mount(c, c.dataset.anim));
+  if (window.STView3D) STView3D.attach($("t-list")); else addEventListener("stview3d-ready", () => STView3D.attach($("t-list")), { once: true });
 }
 $("t-disc").onchange = renderTech; $("t-q").oninput = renderTech;
 $("t-list").onclick = e => { const b = e.target.closest("[data-ask]"); if (!b) return; location.hash = "coach"; $("c-in").value = `Explique-moi « ${b.dataset.ask} » en ${S.profil.disc}, adapté à mon niveau, avec une progression et un exercice.`; send(); };
@@ -694,20 +694,19 @@ $("lg-ver").textContent = `Version ${L.version}, mise à jour le ${L.maj}.`; $("
 
 // ---------- Combattant 3D (animations Meshy) ----------
 const CLIP3D = {
-  "La garde et la position": "Boxing_Guard_Prep_Straight_Punch",
-  "Direct bras arrière (cross)": "Boxing_Guard_Prep_Straight_Punch",
+  "La garde et la position": "Combat_Stance",
+  "Jab (direct bras avant)": "Left_Jab_from_Guard",
+  "Direct bras arrière (cross)": "Right_Jab_from_Guard",
+  "Crochet avant": "Left_Hook_from_Guard",
+  "Uppercut": "Left_Uppercut_from_Guard",
+  "Esquives et rotations": "Stand_Dodge",
   "Coup de pied circulaire (middle kick)": "Roundhouse_Kick",
   "Bandal chagui (taekwondo)": "Roundhouse_Kick",
   "Teep (coup de pied de face repoussant)": "Boxing_Guard_Right_Straight_Kick",
   "Mae-geri et gyaku-zuki (karaté)": "Boxing_Guard_Right_Straight_Kick",
   "Clinch (muay-thaï)": "Boxing_Guard_Step_Knee_Strike",
-  "Shadow boxing efficace": "Zena_shadow_ring",
-  "Esquives et rotations": "Zena_sac_esquives",
-  "Jab (direct bras avant)": "Zena_sac_directs",
-  "Crochet avant": "Zena_sac_crochets"
+  "Shadow boxing efficace": "Punch_Combo"
 };
-document.addEventListener("click", e => { const b = e.target.closest("[data-3d]"); if (!b) return; if (window.STView3D) STView3D.open(b.dataset["3d"], b.dataset.n); else alertNo3D(); });
-function alertNo3D() { const m = document.createElement("p"); m.className = "note"; m.textContent = "La 3D se charge, réessaie dans un instant."; document.getElementById("t-list").prepend(m); setTimeout(() => m.remove(), 2500); }
 
 // ---------- Consentements au premier lancement ----------
 function csMissing() { const age = $("cs-age").value; if (!$("cs-cgu").checked) return "Coche la première case (conditions d'utilisation)."; if (!$("cs-med").checked) return "Coche la deuxième case (conseils généraux, pas un médecin)."; if (!age) return "Choisis ton âge dans la liste « Ton âge »."; if (age === "-15" && !$("cs-parent").checked) return "Il faut l'accord d'un parent pour les moins de 15 ans."; return ""; }
