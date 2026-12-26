@@ -175,7 +175,7 @@ function renderPlan() {
 $("plan-gen").onclick = async () => {
   if (!sample) { $("plan-out").innerHTML = `<p class="mute">L'IA n'est pas disponible dans cette vue.</p>`; return; }
   $("plan-gen").disabled = true; $("plan-out").innerHTML = `<p class="mute">Le coach prépare ton programme…</p>`;
-  const prompt = `${COACH_RULES}\n${profilTxt()}\nCrée un programme de 4 semaines (${S.profil.dispo} séances par semaine) qui suit la progression pédagogique : semaine 1 bases et technique à vide, semaine 2 travail avec partenaire coopératif, semaine 3 opposition partielle à thème, semaine 4 consolidation et petit test (se filmer). Inclure échauffement, technique, physique spécifique et retour au calme. Réponds UNIQUEMENT en JSON : {"titre":"","semaines":[{"n":1,"theme":"","seances":[{"titre":"","duree":"60 min","blocs":["Échauffement : …","Technique : …","Physique : …","Retour au calme : …"]}]}],"conseils":["…","…","…"]}`;
+  const prompt = `${COACH_RULES}\n${profilTxt()}\nSéances par semaine : ${S.profil.dispo}.\n[[T_PLAN]]`;
   try { S.plan = await sample.json(prompt, { modelTier: "default", cache: false }); S.plan.ts = Date.now(); await save("plan", S.plan); renderPlan(); }
   catch (e) { $("plan-out").innerHTML = `<p class="mute">Le programme n'a pas pu être créé. Réessaie dans un instant.</p>`; }
   $("plan-gen").disabled = false;
@@ -277,10 +277,8 @@ $("v-go").onclick = async () => {
   const prompt = `${COACH_RULES}
 ${profilTxt()}
 TÂCHE : analyse vidéo. Tu reçois 6 images clés, dans l'ordre, extraites des moments de frappe d'une vidéo de l'élève (discipline : ${disc}${what ? ` ; travail : « ${what} »` : ""}${feel ? ` ; ressenti : « ${feel} »` : ""}). Personne à analyser : ${who ? `« ${who} »` : wsel !== "auto" ? `celle de ${wsel === "centre" ? "au centre" : wsel}` : "non précisée : s'il y a plusieurs personnes, analyse celle qui exécute la technique et dis laquelle dans la synthèse"}.${S.lowres ? " La vidéo est en faible définition : sois prudent." : ""}
-${local ? `Le squelette orange dessiné sur les images a été détecté par MediaPipe sur le téléphone de l'élève. Métriques de posture calculées à partir de ce squelette (approximatives, échelle = torse d'environ 50 cm) : ${JSON.stringify(metr)}. Appuie-toi sur ces chiffres ET sur les images ; si les deux se contredisent, dis-le.` : "Aucun squelette n'a pu être détecté sur le téléphone : estime toi-même la position des articulations."}
-RÈGLES : écris à la deuxième personne (tu), ton direct, bienveillant, exigeant, pédagogue (style Bruce Lee, biomécanique). Cite les numéros d'images. Ne décris que ce qui est visible. 2 corrections MAXIMUM. Si l'élève a des antécédents ou blessures, chaque exercice doit les respecter et tu le précises. Pas de diagnostic médical.
-Réponds UNIQUEMENT en JSON :
-{"note_globale":0-100,"fiabilite":"Élevée|Moyenne|Faible","fiabilite_pct":0-100,"niveau_estime":"Débutant|Intermédiaire|Avancé","confiance_niveau":"bonne|moyenne|faible","synthese":"2 à 3 phrases : forces et facteur limitant majeur","ligne_de_force":"posture, appuis, centre de gravité, alignement cinétique, avec numéros d'images","economie_timing":"garde, fluidité, retour en garde, relâchement ou tension","criteres":[{"nom":"Garde","note":"0-10 ou null si non vérifiable","justification":"hauteur des mains, menton"},{"nom":"Appuis","note":0,"justification":""},{"nom":"Rotation","note":0,"justification":""},{"nom":"Retour en garde","note":0,"justification":""},{"nom":"Équilibre","note":0,"justification":""}],"points_forts":["1 ou 2"],"corrections":[{"titre":"Titre clair","images":[2,5],"constat_risque":"","consigne_mentale":"image forte","exercice":"rounds, répétitions, matériel","critere":"Réussi quand…"}],"limites":"ce que l'angle ou les obstacles n'ont pas permis de vérifier","exercice_du_jour":"drill en 2-3 lignes","prochaine_etape":"rappel : nouvelle analyse dans 2 à 4 semaines…","adaptation_blessure":"comment tu as adapté les conseils aux antécédents (vide si aucun)"${local ? "" : `,"squelette":[{"image":1,"points":{"tete":[0.5,0.2],"epaule_g":[0,0],"epaule_d":[0,0],"coude_g":[0,0],"coude_d":[0,0],"poignet_g":[0,0],"poignet_d":[0,0],"hanche_g":[0,0],"hanche_d":[0,0],"genou_g":[0,0],"genou_d":[0,0],"cheville_g":[0,0],"cheville_d":[0,0]}}]`},"dossier":{"competences":[""],"faiblesses":[""],"jalons":[""]}}`;
+${local ? `[[T_VIDEO_MP]]${JSON.stringify(metr)}[[T_VIDEO_MP2]]` : "[[T_VIDEO_NOMP]]"}
+[[T_VIDEO]]${local ? "" : "[[T_VIDEO_SK]]"}[[T_VIDEO_END]]`;
   try {
     const r = await sample.json(prompt, { images: imgs, modelTier: "complex", cache: false });
     $("v-bar").style.width = "100%";
@@ -581,8 +579,8 @@ $("k-go").onclick = async () => {
   if (!sample) { out.innerHTML += `<p class="mute">L'IA n'est pas disponible dans cette vue.</p>`; return; }
   $("k-go").disabled = true; $("k-st").textContent = "Le coach adapte ta séance…";
   const prompt = `${COACH_RULES}\n${profilTxt()}\nContexte du jour : ${S.checkin.ctx || "rien de spécial"}. Temps disponible : ${S.checkin.dur}.
-Construis la séance du jour adaptée à ce check-in (fatigue, sommeil, stress, douleur, matériel). ${alerte ? "ATTENTION : douleur forte ou choc signalé : aucune charge ni impact sur la zone ; seulement mobilité douce, respiration, travail mental ou technique sans risque, et rappel de consulter." : ""}
-Réponds UNIQUEMENT en JSON : {"verdict":"1 phrase sur l'état du jour et l'intensité choisie","pourquoi":"pourquoi cette séance","blocs":[{"titre":"Échauffement","duree":"8 min","contenu":"…"}],"critere":"comment savoir que la séance est réussie","recup":"récupération, nutrition et hydratation du jour adaptées à son alimentation","mental":"conseil mental ou respiration"}`;
+[[T_CHECKIN]] ${alerte ? "[[T_CHECKIN_ALERTE]]" : ""}
+[[T_CHECKIN_JSON]]`;
   try {
     const r = await sample.json(prompt, { modelTier: "default", cache: false });
     out.innerHTML += `<div class="sec"><b>${esc(r.verdict)}</b><p class="small mute">${esc(r.pourquoi)}</p></div>` + (r.blocs || []).map(b => `<div class="sec"><b>${esc(b.titre)}</b> <span class="mute small">${esc(b.duree)}</span><p class="small">${esc(b.contenu)}</p></div>`).join("")
@@ -621,7 +619,7 @@ function renderDossier() {
 $("ds-maj").onclick = async () => {
   if (!sample) return; $("ds-maj").disabled = true; $("ds-maj").textContent = "Analyse…";
   const prompt = `${COACH_RULES}\n${profilTxt()}\nAnalyses vidéo récentes : ${S.anas.slice(0, 6).map(a => `${fmtDate(a.ts)} ${a.disc} ${a.note}/100 : ${a.resume}`).join(" | ") || "aucune"}.
-Mets à jour son dossier de progression en croisant ces preuves. Réponds UNIQUEMENT en JSON : {"niveau_estime":"","competences":[""],"faiblesses":[""],"jalons":["prochain objectif mesurable"]}`;
+[[T_DOSSIER]]`;
   try { const r = await sample.json(prompt, { modelTier: "default", cache: false }); S.dossier = null; await mergeDossier(r, r.niveau_estime); } catch (e) { }
   $("ds-maj").disabled = false; $("ds-maj").textContent = "Mettre à jour avec l'IA";
 };
@@ -676,8 +674,8 @@ $("cl-ia").onclick = async () => {
   if (!sample) return; const list = Object.values(S.eleves); if (!list.length) { $("cl-sum").innerHTML = `<p class="mute">Aucun élève n'a encore partagé son suivi.</p>`; return; }
   $("cl-ia").disabled = true; $("cl-sum").innerHTML = `<p class="mute">Analyse du groupe…</p>`;
   try {
-    const r = await sample(`${COACH_RULES}\nTu es l'assistant du coach. Voici les suivis partagés par ses élèves (pseudos) : ${JSON.stringify(list.map(e => ({ pseudo: e.pseudo, disc: e.disc, niveau: e.niveau_estime || e.niv, seances: e.seances, note: e.note, faiblesses: e.faiblesses, douleur: e.douleur })))}.
-Donne au coach : 1) les alertes à traiter en premier, 2) les 3 points faibles communs du groupe et un thème de cours pour chacun, 3) les élèves à relancer (peu de séances), 4) une idée de défi pour motiver le groupe. Court, en liste.`, { modelTier: "default", cache: false });
+    const r = await sample(`${COACH_RULES}\n[[T_CLUB_ROLE]]${JSON.stringify(list.map(e => ({ pseudo: e.pseudo, disc: e.disc, niveau: e.niveau_estime || e.niv, seances: e.seances, note: e.note, faiblesses: e.faiblesses, douleur: e.douleur })))}.
+[[T_CLUB]]`, { modelTier: "default", cache: false });
     $("cl-sum").innerHTML = `<div class="sec">${md(r.text)}</div>`;
   } catch (e) { $("cl-sum").innerHTML = `<p class="mute">La synthèse n'a pas pu être faite.</p>`; }
   $("cl-ia").disabled = false;

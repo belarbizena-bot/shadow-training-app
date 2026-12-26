@@ -99,9 +99,9 @@ const user = { id: async () => session.user.id, isOwner: async () => isStaff, ca
 const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(blob); });
 function guessKind(text, imgs) {
   if (imgs) return "video";
-  if (/séance du jour/i.test(text)) return "checkin";
-  if (/programme de 4 semaines/i.test(text)) return "plan";
-  if (/dossier de progression/i.test(text)) return "dossier";
+  if (text.includes("[[T_CHECKIN]]")) return "checkin";
+  if (text.includes("[[T_PLAN]]")) return "plan";
+  if (text.includes("[[T_DOSSIER]]")) return "dossier";
   return "coach";
 }
 const ERR = { quota_atteint: "Tu as atteint ton quota du mois.", trop_rapide: "Trop de demandes d'un coup : attends une minute.", invitation_requise: "Accès réservé aux membres invités.", non_connecte: "Connecte-toi d'abord.", image_trop_lourde: "Images trop lourdes.", surcharge: "Le service IA est chargé, réessaie.", ia_erreur: "Le coach n'a pas pu répondre." };
