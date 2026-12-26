@@ -4,15 +4,15 @@
 const B = { hd: [112, 40], sF: [118, 64], sR: [101, 62], eF: [127, 86], eR: [104, 88], wF: [128, 60], wR: [113, 58], hF: [114, 116], hR: [100, 114], kF: [128, 148], kR: [90, 148], aF: [136, 184], aR: [78, 184] };
 const P = o => ({ ...B, ...o });
 const low = (o, dy) => Object.fromEntries(Object.entries(o).map(([k, [x, y]]) => [k, ["kF", "kR", "aF", "aR"].includes(k) ? (k[0] === "k" ? [x + (k === "kF" ? 4 : -4), y + dy / 2] : [x, y]) : [x, y + dy]]));
-const GUARD = { p: B, t: "Garde", d: 700 };
+const GUARD = { p: B, t: "", d: 700 };
 const lying = { hd: [40, 150], sF: [60, 156], sR: [58, 152], eF: [70, 140], eR: [66, 136], wF: [78, 124], wR: [72, 122], hF: [104, 160], hR: [102, 156], kF: [130, 128], kR: [126, 124], aF: [150, 158], aR: [146, 154] };
 
 const A = {
   "La garde et la position": [{ p: B, t: "Pieds écartés, talon arrière décollé", d: 1200 }, { p: P({ hd: [113, 42] }), t: "Menton rentré, mains aux pommettes", d: 1200 }, { p: low(B, 6), t: "Genoux souples", d: 900 }, { p: B, t: "Garde", d: 700 }],
   "Jab (direct bras avant)": [GUARD, { p: P({ sF: [122, 64], eF: [146, 64], wF: [170, 62], hd: [114, 41] }), t: "Le bras se tend, épaule au menton", d: 350 }, { p: B, t: "Retour plus vite qu'à l'aller", d: 500 }],
   "Direct bras arrière (cross)": [GUARD, { p: P({ sR: [118, 63], sF: [124, 65], eR: [148, 62], wR: [172, 60], hR: [106, 114], kR: [98, 150], aR: [82, 184], hd: [118, 42] }), t: "Le talon pivote, la hanche avance", d: 400 }, { p: B, t: "Retour en garde", d: 550 }],
-  "Crochet avant": [GUARD, { p: P({ sF: [116, 66], sR: [108, 62], eF: [138, 60], wF: [150, 66], hF: [112, 116], kF: [126, 150], hd: [110, 42] }), t: "Coude à hauteur du poing, le corps tourne", d: 420 }, { p: B, t: "Retour en garde", d: 550 }],
-  "Uppercut": [GUARD, { p: low(B, 8), t: "Plie légèrement les jambes", d: 450 }, { p: P({ hd: [114, 36], sR: [108, 58], eR: [118, 74], wR: [132, 46] }), t: "Les jambes poussent, le poing monte", d: 380 }, { p: B, t: "Retour en garde", d: 550 }],
+  "Crochet avant": [GUARD, { p: P({ sF: [114, 66], sR: [110, 61], eF: [146, 58], wF: [156, 74], hF: [110, 116], hR: [104, 114], kF: [124, 150], aF: [134, 184], hd: [108, 43] }), t: "Coude à hauteur du poing, le corps tourne", d: 450 }, { p: P({ sF: [110, 66], sR: [114, 61], eF: [138, 60], wF: [124, 70], hd: [106, 44], wR: [114, 54] }), t: "Le poing traverse la ligne", d: 300 }, { p: B, t: "Retour en garde", d: 550 }],
+  "Uppercut": [GUARD, { p: { ...low(B, 10), sR: [102, 72], eR: [108, 102], wR: [122, 86] }, t: "Plie les jambes, le poing descend à la poitrine", d: 500 }, { p: P({ hd: [118, 34], sF: [120, 58], sR: [110, 56], eR: [126, 72], wR: [136, 38], hR: [104, 112], kR: [96, 148], aR: [82, 184] }), t: "Les jambes poussent, le poing monte", d: 380 }, { p: B, t: "Retour en garde", d: 550 }],
   "Esquives et rotations": [GUARD, { p: P(low({ hd: [124, 56], sF: [126, 78], sR: [110, 76], eF: [134, 98], eR: [112, 100], wF: [136, 74], wR: [122, 72], hF: B.hF, hR: B.hR, kF: B.kF, kR: B.kR, aF: B.aF, aR: B.aR }, 10)), t: "La tête sort de la ligne, les jambes plient", d: 500 }, { p: B, t: "Retour", d: 400 }, { p: P(low({ hd: [104, 58], sF: [112, 80], sR: [96, 78], eF: [120, 100], eR: [100, 102], wF: [122, 76], wR: [108, 74], hF: B.hF, hR: B.hR, kF: B.kF, kR: B.kR, aF: B.aF, aR: B.aR }, 10)), t: "Rotation sous le crochet", d: 550 }, { p: B, t: "Yeux sur l'adversaire", d: 500 }],
   "Coup de pied circulaire (middle kick)": [GUARD, { p: P({ aF: [138, 184], kF: [130, 150], hR: [106, 110], kR: [128, 112], aR: [140, 140], wR: [96, 94], eR: [100, 84] }), t: "Le pied d'appui pivote, la hanche tourne", d: 400 }, { p: P({ aF: [140, 184], kF: [132, 150], hF: [116, 114], hR: [110, 108], kR: [146, 100], aR: [182, 92], wR: [90, 100], eR: [96, 86], hd: [106, 44] }), t: "Frappe avec le tibia", d: 380 }, { p: B, t: "Retour en garde, mains hautes", d: 600 }],
   "Low kick": [GUARD, { p: P({ hR: [106, 112], kR: [130, 136], aR: [160, 160], wR: [96, 90], hd: [110, 42] }), t: "Rotation de hanche, tibia vers la cuisse", d: 450 }, { p: B, t: "Retour immédiat", d: 550 }],
@@ -46,7 +46,6 @@ function draw(g, W, pose, label, trail, slow) {
   for (let j = 0; j < 4; j++) { const y = (186 + j * j * 1.6 + j * 2) * s; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   g.fillStyle = "rgba(255,120,70,.10)"; g.beginPath(); g.ellipse(108 * s, 186 * s, 52 * s, 7 * s, 0, 0, 7); g.fill();
   // traînée
-  trail.forEach((tp, i) => strokeFig(g, tp, s, .07 + i * .04, true));
   strokeFig(g, pose, s, 1, false);
   // lignes de balayage
   g.fillStyle = "rgba(255,255,255,.025)"; for (let y = 0; y < W; y += 4) g.fillRect(0, y, W, 1);
@@ -55,7 +54,9 @@ function draw(g, W, pose, label, trail, slow) {
 }
 function strokeFig(g, p, s, alpha, ghost) {
   g.save(); g.globalAlpha = alpha; g.lineCap = "round"; g.lineJoin = "round";
-  const seg = (w, col, blur) => { g.strokeStyle = col; g.lineWidth = w * s; g.shadowColor = "#ff5a1f"; g.shadowBlur = blur * s; for (const [a, b] of BONES) { g.beginPath(); g.moveTo(p[a][0] * s, p[a][1] * s); g.lineTo(p[b][0] * s, p[b][1] * s); g.stroke(); } };
+  const REAR = new Set(["sR-eR", "eR-wR", "hR-kR", "kR-aR"]);
+  const order = [...BONES].sort((x, y) => REAR.has(y.join("-")) - REAR.has(x.join("-"))); // l'arrière d'abord, l'avant par-dessus
+  const seg = (w, col, blur) => { g.strokeStyle = col; g.lineWidth = w * s; g.shadowColor = "#ff5a1f"; g.shadowBlur = blur * s; for (const bn of order) { const rear = REAR.has(bn.join("-")); const [a, b] = bn; g.globalAlpha = alpha * (rear ? .45 : 1); g.beginPath(); g.moveTo(p[a][0] * s, p[a][1] * s); g.lineTo(p[b][0] * s, p[b][1] * s); g.stroke(); } g.globalAlpha = alpha; };
   // torse en volume
   g.fillStyle = "rgba(255,90,40,.16)"; g.beginPath(); for (const k of ["sF", "sR", "hR", "hF"]) g.lineTo(p[k][0] * s, p[k][1] * s); g.closePath(); g.fill();
   seg(9, "rgba(255,80,40,.35)", 18);
@@ -95,7 +96,8 @@ function loop(now) {
     const hold = .35; const u = t < hold ? 0 : ease((t - hold) / (1 - hold));
     const pose = mix(k.p, n.p, u);
     pl.trail.push(pose); if (pl.trail.length > 4) pl.trail.shift();
-    draw(pl.c.getContext("2d"), pl.c.width, pose, (u < .5 ? k.t : n.t) || "", u > 0 && u < 1 ? pl.trail.slice(0, -1) : [], pl.slow);
+    const lab = (u > 0 ? n.t : k.t) || pl.lab || ""; pl.lab = lab;
+    draw(pl.c.getContext("2d"), pl.c.width, pose, lab, [], pl.slow);
   }
   requestAnimationFrame(loop);
 }

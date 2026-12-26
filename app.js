@@ -95,7 +95,7 @@ function fillSelects() {
 }
 $("p-save").onclick = async () => {
   S.profil = { pseudo: $("p-pseudo").value.trim().slice(0, 24), disc: $("p-disc").value, niv: $("p-niv").value, obj: $("p-obj").value, dispo: $("p-dispo").value, age: $("p-age").value, garde: $("p-garde").value, bless: santeOK() ? $("p-bless").value.trim().slice(0, 120) : "", bstat: santeOK() ? $("p-bstat").value : "", mat: [...document.querySelectorAll("#p-mat input:checked")].map(i => i.value), ville: $("p-ville").value.trim().slice(0, 40), diet: $("p-diet").value.trim().slice(0, 80) };
-  await save("profil", S.profil);
+  await save("profil", S.profil); renderKMat();
   $("p-msg").textContent = "Profil enregistré";
   $("v-disc").value = S.profil.disc;
   setTimeout(() => $("p-msg").textContent = "", 2500);
@@ -565,11 +565,16 @@ function healthUI() { const ok = santeOK(); $("p-bless").disabled = !ok; $("p-bs
 const BCHIPS = ["Ischio-jambiers", "Genou / LCA", "Épaule", "Cheville", "Dos / lombaires", "Poignet / main", "Commotion"];
 $("p-bchips").innerHTML = BCHIPS.map(b => `<label style="cursor:pointer"><input type="checkbox" value="${esc(b)}"> ${esc(b)}</label>`).join("");
 $("p-bchips").onchange = e => { const v = e.target.value; const cur = $("p-bless").value.split(/\s*,\s*/).filter(Boolean); const i = cur.findIndex(x => x.toLowerCase().includes(v.toLowerCase().split(" ")[0])); if (e.target.checked && i < 0) cur.push(v); if (!e.target.checked && i >= 0) cur.splice(i, 1); $("p-bless").value = cur.join(", "); };
-const MAT = ["Sac", "Pattes d'ours", "Miroir", "Tapis", "Partenaire", "Corde à sauter", "Espace réduit"];
-$("k-mat").innerHTML = MAT.map((m, i) => `<label><input type="checkbox" id="km${i}" value="${esc(m)}"${i === 2 ? " checked" : ""}> ${esc(m)}</label>`).join("");
+// Matériel : on reprend celui du profil (pas de double saisie), seul « espace réduit » se règle chaque jour
+function renderKMat() {
+  const m = (S.profil && S.profil.mat) || [];
+  $("k-mat").innerHTML = `<p class="small" style="margin:0 0 6px;width:100%">${m.length ? esc(m.join(", ")) : "Aucun matériel indiqué"} · <a href="#accueil" id="k-matedit">modifier dans mon profil</a></p><label><input type="checkbox" id="k-esp"> Espace réduit aujourd'hui</label>`;
+  $("k-matedit").onclick = e => { e.preventDefault(); const p = $("p-mat"); if (p) p.scrollIntoView({ behavior: "smooth", block: "center" }); };
+}
+renderKMat();
 ["fat", "som", "str"].forEach(k => $("k-" + k).addEventListener("input", () => $("o-" + k).textContent = $("k-" + k).value));
 $("k-go").onclick = async () => {
-  S.checkin = { ts: Date.now(), fat: +$("k-fat").value, som: +$("k-som").value, str: +$("k-str").value, dur: $("k-dur").value, dou: $("k-dou").value, zone: santeOK() ? $("k-zone").value.trim().slice(0, 40) : "", ctx: $("k-ctx").value.trim().slice(0, 160), mat: MAT.filter((m, i) => $("km" + i).checked) };
+  S.checkin = { ts: Date.now(), fat: +$("k-fat").value, som: +$("k-som").value, str: +$("k-str").value, dur: $("k-dur").value, dou: $("k-dou").value, zone: santeOK() ? $("k-zone").value.trim().slice(0, 40) : "", ctx: $("k-ctx").value.trim().slice(0, 160), mat: [...((S.profil && S.profil.mat) || []), ...($("k-esp").checked ? ["Espace réduit"] : [])] };
   save("checkin", S.checkin); syncShare();
   const out = $("k-out");
   const alerte = /forte|choc/.test(S.checkin.dou);
@@ -738,7 +743,7 @@ function start(data) {
 async function boot() {
   [db, user, sample, tts, assets] = await Promise.all(["db", "user", "sample", "tts", "assets"].map(use));
   if (user) { try { uid = await user.id(); } catch (e) { } try { canEdit = !!(await user.canEdit()); } catch (e) { } }
-  await loadAll(); fillSelects(); renderPMat(); renderPlan(); renderLogs(); stats(); renderHist(); renderDossier(); $("sh-on").checked = S.share;
+  await loadAll(); fillSelects(); renderPMat(); renderKMat(); renderPlan(); renderLogs(); stats(); renderHist(); renderDossier(); $("sh-on").checked = S.share;
   healthUI(); if (needConsent()) { $("cs").hidden = false; csCheck(); }
   if (canEdit) { $("tabs").insertAdjacentHTML("beforeend", `<a href="#club" data-k="club">Espace coach</a>`); document.querySelector(".tiles").insertAdjacentHTML("beforeend", `<a href="#club" style="grid-column:1/-1;border-color:#5a2a22"><b>Espace coach</b><span class="mute small">Suis tes élèves, leurs alertes et envoie tes retours</span></a>`); if (location.hash === "#club") show("club"); }
   if (sample) { try { const l = await sample.limits(); if (l && l.webSearch) $("c-webwrap").hidden = false; } catch (e) { } }
