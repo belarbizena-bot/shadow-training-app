@@ -119,7 +119,7 @@ const slug = s => String(s || "autre").toLowerCase().normalize("NFD").replace(/[
 // ---------- Coaching simulé (démo, aucun appel IA) ----------
 export function coachDemo(j) {
   const m = j.metrics, out = [];
-  out.push(`**Coaching simulé (démo, sans IA)** · ${j.duration_sec} s analysées, corps détecté sur ${m.pose_detected_pct} % des images.`);
+  out.push(`**Round de ${Math.round(j.duration_sec)} s analysé.**`);
   if (m.pose_detected_pct < 50) out.push("⚠️ Le corps est peu visible : recule pour être filmé de la tête aux pieds, avec plus de lumière.");
   if (m.avg_guard_height != null) out.push(m.avg_guard_height >= 65 ? `✅ Garde : bonne hauteur moyenne (${m.avg_guard_height}/100).` : `🔧 Garde : hauteur moyenne ${m.avg_guard_height}/100. Objectif : poings au niveau des joues entre chaque coup.`);
   if (m.guard_drop_count) out.push(`🔧 Ta garde est tombée ${m.guard_drop_count} fois. Exercice : 3 x 1 min de shadow en touchant ta joue avec le gant après chaque coup.`);
@@ -273,8 +273,6 @@ function init() {
   $("an-pick").onclick = () => $("an-file").click();
   $("an-file").onchange = e => { pickFile(e.target.files[0]); e.target.value = ""; };
   $("an-upgo").onclick = analyseUpload;
-  $("an-copy").onclick = async () => { try { await navigator.clipboard.writeText($("an-json").textContent); $("an-copy").textContent = "Copié ✓"; setTimeout(() => $("an-copy").textContent = "Copier le JSON", 1500); } catch (e) { status("Copie impossible : sélectionne le texte à la main.", true); } };
-  $("an-dl").onclick = () => { const u = URL.createObjectURL(new Blob([$("an-json").textContent], { type: "application/json" })); const a = document.createElement("a"); a.href = u; a.download = "shadow-analyse.json"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
   $("an-again").onclick = () => { const live = !$("an-live").hidden; setMode(live ? "live" : "up"); };
   // RGPD : on libère caméra et vidéo dès qu'on quitte l'écran ou l'appli
   addEventListener("hashchange", () => { if (location.hash !== "#analyse") stopAll(); });
