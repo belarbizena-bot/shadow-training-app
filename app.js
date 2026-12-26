@@ -92,7 +92,7 @@ function fillSelects() {
   $("p-pseudo").value = S.profil.pseudo || "";
   $("p-dispo").value = S.profil.dispo; $("p-age").value = S.profil.age; $("p-ville").value = S.profil.ville || ""; $("p-garde").value = S.profil.garde || "Orthodoxe (gauche devant)"; $("p-bless").value = S.profil.bless || ""; $("p-bstat").value = S.profil.bstat || "Guérie, reprise complète"; $("p-diet").value = S.profil.diet || "";
   $("v-disc").innerHTML = opts(ST.disciplines, S.profil.disc);
-  $("t-disc").innerHTML = `<option value="">Toutes les disciplines</option>` + opts(ST.disciplines, "");
+  $("t-disc").innerHTML = `<option value="">Toutes les disciplines</option><option value="__sub">🔒 Soumissions : clés et étranglements</option>` + opts(ST.disciplines, "");
   $("t-vd").innerHTML = opts(ST.disciplines, S.profil.disc);
   $("g-ex").innerHTML = opts(ST.exercicesSuivis);
 }
@@ -593,12 +593,13 @@ $("d-add").onclick = async () => {
 // ---------- Techniques ----------
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
-  const list = ST.techniques.filter(t => (!d || t.d.includes(d)) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));
+  const list = ST.techniques.filter(t => (!d || (d === "__sub" ? t.cat === "sub" : t.d.includes(d))) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));
   $("t-list").innerHTML = list.map(t => `<article class="tech">${CLIP3D[t.n] ? `<div class="v3box" data-v3="${esc(CLIP3D[t.n])}" role="button" aria-label="Voir le boxeur néon : ${esc(t.n)}"></div>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
     <div class="k">Étapes</div><ol>${t.etapes.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
     <div class="k">Erreurs fréquentes</div><ul>${t.erreurs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <div class="k">Image à garder en tête</div><p class="small">« ${esc(t.consigne)} »</p>
     <div class="k">Exercice éducatif</div><p class="small">${esc(t.educatif)}</p>
+    ${t.secu ? `<p class="tech-secu">⚠️ ${esc(t.secu)}</p>` : ""}
     <button class="small" data-ask="${esc(t.n)}">Demander au coach</button></article>`).join("") || `<p class="mute">Aucune technique trouvée.</p>`;
   if (window.STView3D) STView3D.attach($("t-list")); else addEventListener("stview3d-ready", () => STView3D.attach($("t-list")), { once: true });
 }
