@@ -59,8 +59,9 @@ function frameMetrics(p) {
   }
   // équilibre : milieu des épaules par rapport au milieu des chevilles
   if (vis(p[L.ch_g]) && vis(p[L.ch_d])) {
-    const shX = (p[L.ep_g].x + p[L.ep_d].x) / 2, anX = (p[L.ch_g].x + p[L.ch_d].x) / 2;
-    out.lean = Math.abs(shX - anX) / torso;
+    // buste en dehors de la base d'appui (entre les deux chevilles), marge 15 % du buste
+    const shX = (p[L.ep_g].x + p[L.ep_d].x) / 2, lo = Math.min(p[L.ch_g].x, p[L.ch_d].x), hi = Math.max(p[L.ch_g].x, p[L.ch_d].x);
+    out.lean = Math.max(0, lo - shX, shX - hi) / torso;
   }
   return out;
 }
@@ -90,7 +91,7 @@ function feed(r, lms, t) {
     check("guard_low_" + s, m.guard[s] != null && m.guard[s] < 45 && !(m.punch && m.punch[s]), "guard_low", side, 0.6);
     check("elbow_out_" + s, m.elbowOut[s] != null && m.elbowOut[s] > 0.3, "elbow_out", side, 0.8);
   }
-  check("balance", m.lean != null && m.lean > 0.45, "balance", null, 0.5);
+  check("balance", m.lean != null && m.lean > 0.15, "balance", null, 0.5);
   return fired;
 }
 
