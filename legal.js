@@ -6,6 +6,7 @@ window.ST_LEGAL = {
     ["Éditeur", "Shadow Training, édité par [Nom et prénom de l'éditeur, ou raison sociale], [statut : micro-entreprise / société], SIRET [à compléter], [adresse postale à compléter]."],
     ["Directeur de la publication", "[Nom et prénom]."],
     ["Contact", "[adresse e-mail de contact à compléter]."],
+    ["Crédits", "Personnage 3D « boxeur néon » : modèle et animations générés avec Meshy (meshy.ai), utilisés sous licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), modifiés (remaillage, allègement, découpe des animations). Détection du squelette : MediaPipe (Google, licence Apache 2.0). Bibliothèque 3D : three.js (licence MIT). Photos de techniques : Wikimedia Commons, auteurs et licences indiqués sous chaque photo. Données des clubs : © contributeurs OpenStreetMap (licence ODbL)."],
     ["Hébergement", "Site : GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Comptes et données : Supabase, serveurs situés dans l'Union européenne (région Paris). Intelligence artificielle : Anthropic, via notre serveur."],
     ["Médiateur de la consommation", "En cas de litige non résolu avec notre service client, tu peux saisir gratuitement le médiateur : [nom du médiateur référencé CECMC], [adresse du site internet du médiateur]."],
     ["Intelligence artificielle", "Le coach, l'analyse vidéo et les programmes sont produits par une intelligence artificielle (modèles Claude d'Anthropic). Tu échanges avec une IA, pas avec un humain, sauf mention contraire explicite."],
