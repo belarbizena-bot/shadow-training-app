@@ -1,8 +1,8 @@
 // Shadow Training : fonctionnement hors connexion (minuteur, fiches, 3D).
 // Ne met JAMAIS en cache les appels à Supabase ou à l'IA (données privées) :
 // seuls les fichiers de l'appli (même site) et les librairies jsdelivr sont gardés.
-const VER = "st-v49";
-const SHELL = ["./", "index.html", "config.js", "backend.js", "data.js", "legal.js", "anim.js", "app.js", "pose.js", "live.js", "viewer3d.js", "clubs.js", "offre.js", "debut.js", "defi.js", "hero-ring.jpg", "icon-192.png", "manifest.json", "3d/poster.jpg"];
+const VER = "st-v50";
+const SHELL = ["./", "index.html", "config.js", "backend.js", "data.js", "legal.js", "anim.js", "app.js", "pose.js", "live.js", "viewer3d.js", "clubs.js", "offre.js", "debut.js", "defi.js", "xp.js", "hero-ring.jpg", "icon-192.png", "manifest.json", "3d/poster.jpg"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

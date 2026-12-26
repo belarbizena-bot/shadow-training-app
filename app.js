@@ -591,6 +591,12 @@ $("d-add").onclick = async () => {
 };
 
 // ---------- Techniques ----------
+// Photo libre de droits (Wikimedia Commons), avec le crédit obligatoire
+function techImg(t) {
+  const f = t.img.f, page = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_"));
+  const src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=640";
+  return `<figure class="tech-img"><img src="${esc(src)}" alt="${esc(t.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Photo : ${esc(t.img.by)} · ${esc(t.img.lic)} · <a href="${esc(page)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
+}
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
   const list = ST.techniques.filter(t => (!d || (d === "__sub" ? t.cat === "sub" : t.d.includes(d))) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));

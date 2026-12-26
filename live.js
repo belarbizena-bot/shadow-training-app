@@ -251,6 +251,7 @@ function loopLive() {
       $("an-timer").textContent = fmt((ts - counter.t0) / 1000);
     } else if (round) {
       const t = (ts - round.t0) / 1000; const iss = feed(round, lms, t);
+      if (round.punches !== round.shown) { round.shown = round.punches; const rp = $("an-reps"); rp.hidden = false; rp.textContent = round.punches; if (round.punches && round.punches % 25 === 0) speak(`${round.punches} coups, continue !`, true); }
       if (iss) alertUser(iss);
       else if (voice && t > 8) { const now = performance.now(); if (now - lastAlert > 12000 && now - lastPraise > 15000 && now - lastSpoken > 6000 && lms && lms[0]) { lastPraise = now; speak(pick(PRAISE)); } }
       $("an-timer").textContent = fmt(t);
@@ -278,8 +279,8 @@ function toggleRound() {
     }
     return;
   }
-  if (!round) { round = newRound("live", $("an-disc").value); round.t0 = performance.now(); round.prevT = 0; b.textContent = "Arrêter le round"; b.classList.add("stop"); status("Round en cours…"); lastPraise = performance.now(); speak("C'est parti ! Garde haute, je te corrige en direct.", true); }
-  else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); speak("Round terminé, bien joué.", true); if (dur >= 60) try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "live", n: 1 } })); } catch (e) { } showResult(j); }
+  if (!round) { round = newRound("live", $("an-disc").value); round.t0 = performance.now(); round.prevT = 0; b.textContent = "Arrêter le round"; b.classList.add("stop"); round.shown = -1; $("an-reps").textContent = "0"; $("an-reps").hidden = false; status("Round en cours…"); lastPraise = performance.now(); speak("C'est parti ! Garde haute, je te corrige en direct.", true); }
+  else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; $("an-reps").hidden = true; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); speak("Round terminé, bien joué.", true); if (dur >= 60) try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "live", n: 1 } })); } catch (e) { } showResult(j); }
 }
 function stopCam() {
   try { speechSynthesis.cancel(); } catch (e) { } wakeOff();

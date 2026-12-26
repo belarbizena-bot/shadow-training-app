@@ -121,7 +121,7 @@
       if (code.length !== 6) { out.textContent = "Le code fait 6 chiffres."; return; }
       const r = await sb().rpc("app_seance_valider", { p_code: code });
       if (r.error) { const k = Object.keys(CERR).find(x => String(r.error.message).includes(x)); out.textContent = k ? CERR[k] : "Validation impossible. Réessaie."; return; }
-      const d = r.data; data = null; await render(); toast(`✅ ${d.titre} validé !`);
+      const d = r.data; data = null; await render(); toast(`✅ ${d.titre} validé !`); try { dispatchEvent(new CustomEvent("st-xp", { detail: { kind: "cours", n: 1 } })); } catch (er) { }
       const o2 = $("dc-cout"); if (o2) o2.textContent = `Présence enregistrée : ${d.rounds} rounds, ${d.pompes} pompes, ${d.squats} squats ajoutés.`;
       return;
     }
