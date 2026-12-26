@@ -137,7 +137,7 @@ $("c-sugs").innerHTML = SUGS.map(s => `<button type="button">${esc(s)}</button>`
 $("c-sugs").onclick = e => { const b = e.target.closest("button"); if (b) { $("c-in").value = b.textContent; send(); } };
 $("c-rules").innerHTML = ["Une correction à la fois", "Des images simples plutôt que du jargon", "Une progression : à vide, partenaire, opposition", "Un exercice concret à chaque réponse", "Une question pour t'auto-évaluer"].map(r => `<li>${r}</li>`).join("");
 function renderChat() {
-  const box = $("c-msgs");
+  const box = $("c-msgs"); $("c-sugs").hidden = S.chat.length > 0;
   if (!S.chat.length) { box.innerHTML = `<div class="m a"><p>Salut ! Je suis <b>Coach Shadow</b>. Dis-moi ce que tu travailles en ce moment et je t'aide à progresser, étape par étape.</p></div>`; return; }
   box.innerHTML = S.chat.map((m, i) => `<div class="m ${m.role === "user" ? "u" : "a"}" id="cm${i}">${m.role === "user" ? `<p>${esc(m.content)}</p>` : m.html ? m.html : md(m.content || "…")}${srcHtml(m.sources)}</div>`).join("");
   box.scrollTop = box.scrollHeight;
