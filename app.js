@@ -139,14 +139,48 @@ $("c-rules").innerHTML = ["Une correction à la fois", "Des images simples plut�
 function renderChat() {
   const box = $("c-msgs");
   if (!S.chat.length) { box.innerHTML = `<div class="m a"><p>Salut ! Je suis <b>Coach Shadow</b>. Dis-moi ce que tu travailles en ce moment et je t'aide à progresser, étape par étape.</p></div>`; return; }
-  box.innerHTML = S.chat.map((m, i) => `<div class="m ${m.role === "user" ? "u" : "a"}" id="cm${i}">${m.role === "user" ? `<p>${esc(m.content)}</p>` : md(m.content || "…")}${srcHtml(m.sources)}</div>`).join("");
+  box.innerHTML = S.chat.map((m, i) => `<div class="m ${m.role === "user" ? "u" : "a"}" id="cm${i}">${m.role === "user" ? `<p>${esc(m.content)}</p>` : m.html ? m.html : md(m.content || "…")}${srcHtml(m.sources)}</div>`).join("");
   box.scrollTop = box.scrollHeight;
 }
 const srcHtml = s => s && s.length ? `<div class="src">Sources : ${s.filter(x => /^https?:\/\//.test(x.url)).slice(0, 5).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.url)}</a>`).join(" · ")}</div>` : "";
 let busy = false;
+// ---------- Clubs près de chez toi (OpenStreetMap + avis Google Maps, sans IA) ----------
+async function clubNotes(lat, lon, disc) {
+  const sb = window.ST_SB; if (!sb) return [];
+  const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return [];
+  const { data, error } = await sb.functions.invoke("shadow-ia", { body: { kind: "clubs_notes", lat, lon, sport: disc } });
+  return !error && data && Array.isArray(data.places) ? data.places : [];
+}
+async function runClubs(where, coords) {
+  const a = { role: "assistant", content: "Recherche de clubs…", html: `<p>🔎 Je cherche les clubs ${coords ? "autour de toi" : "autour de " + esc(where)}…</p>` };
+  S.chat.push(a); renderChat(); busy = true;
+  try { const r = await STClubs.search(where, coords, S.profil.disc, clubNotes); a.html = r.html; a.content = r.text; }
+  catch (e) { a.html = `<p>La recherche de clubs n'a pas répondu. Réessaie dans un instant, ou <a href="https://www.google.com/maps/search/${encodeURIComponent("club " + S.profil.disc + " " + (where || ""))}" target="_blank" rel="noopener">cherche sur Google Maps</a>.</p>`; a.content = "Recherche de clubs indisponible."; }
+  busy = false; renderChat();
+}
+function askClubs(q) {
+  S.chat.push({ role: "user", content: q }); $("c-in").value = "";
+  const city = STClubs.cityFrom(q);
+  if (city) return runClubs(city);
+  S.chat.push({ role: "assistant", content: "Où cherches-tu un club ?", html: STClubs.askCard("cl" + Date.now(), S.profil.ville || "") }); renderChat();
+}
+$("c-msgs").addEventListener("submit", e => {
+  const f = e.target.closest(".cl-form"); if (!f) return; e.preventDefault();
+  const v = f.ville.value.trim().slice(0, 60); if (!v || busy) return;
+  if (!S.profil.ville) { S.profil.ville = v; }
+  runClubs(v);
+});
+$("c-msgs").addEventListener("click", e => {
+  const b = e.target.closest(".cl-geo"); if (!b || busy) return;
+  if (!navigator.geolocation) { b.textContent = "Localisation indisponible : tape ta ville"; return; }
+  b.disabled = true; b.textContent = "📍 Localisation…";
+  navigator.geolocation.getCurrentPosition(p => { b.textContent = "📍 Position trouvée"; runClubs("", { lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 }); },
+    () => { b.disabled = false; b.textContent = "Localisation refusée : tape ta ville"; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+});
 async function send() {
   const q = $("c-in").value.trim();
   if (!q || busy) return;
+  if (window.STClubs && STClubs.intent(q)) return askClubs(q);
   if (!sample) { S.chat.push({ role: "user", content: q }, { role: "assistant", content: "Le coach IA n'est pas disponible pour le moment. Vérifie ta connexion puis réessaie." }); $("c-in").value = ""; renderChat(); return; }
   busy = true; $("c-send").disabled = true;
   S.chat.push({ role: "user", content: q }); $("c-in").value = "";
