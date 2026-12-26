@@ -53,24 +53,78 @@ function draw(g, W, pose, label, trail, slow) {
   if (slow) { g.font = `600 ${10 * s}px Barlow, system-ui`; g.textAlign = "right"; g.fillStyle = "#a49f97"; g.fillText("ralenti", W - 6 * s, W - 6 * s); }
 }
 function strokeFig(g, p, s, alpha, ghost) {
-  g.save(); g.globalAlpha = alpha; g.lineCap = "round"; g.lineJoin = "round";
-  const REAR = new Set(["sR-eR", "eR-wR", "hR-kR", "kR-aR"]);
-  const order = [...BONES].sort((x, y) => REAR.has(y.join("-")) - REAR.has(x.join("-"))); // l'arrière d'abord, l'avant par-dessus
-  const seg = (w, col, blur) => { g.strokeStyle = col; g.lineWidth = w * s; g.shadowColor = "#ff5a1f"; g.shadowBlur = blur * s; for (const bn of order) { const rear = REAR.has(bn.join("-")); const [a, b] = bn; g.globalAlpha = alpha * (rear ? .45 : 1); g.beginPath(); g.moveTo(p[a][0] * s, p[a][1] * s); g.lineTo(p[b][0] * s, p[b][1] * s); g.stroke(); } g.globalAlpha = alpha; };
-  // torse en volume
-  g.fillStyle = "rgba(255,90,40,.16)"; g.beginPath(); for (const k of ["sF", "sR", "hR", "hF"]) g.lineTo(p[k][0] * s, p[k][1] * s); g.closePath(); g.fill();
-  seg(9, "rgba(255,80,40,.35)", 18);
-  seg(4, "#ff7a45", 10);
-  if (!ghost) seg(1.4, "#ffe3d6", 0);
-  // tête
-  const hx = p.hd[0] * s, hy = p.hd[1] * s, r = 10 * s;
-  g.shadowBlur = 16 * s; g.shadowColor = "#ff5a1f"; g.fillStyle = "rgba(255,110,60,.22)"; g.strokeStyle = "#ff9b70"; g.lineWidth = 2.5 * s;
-  g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fill(); g.stroke();
-  // cou
-  const nx = (p.sF[0] + p.sR[0]) / 2 * s, ny = (p.sF[1] + p.sR[1]) / 2 * s; g.beginPath(); g.moveTo(nx, ny); g.lineTo(hx, hy + r * .8); g.stroke();
-  if (!ghost) { g.shadowBlur = 0; g.fillStyle = "#fff"; for (const k of Object.keys(p)) if (k !== "hd") { g.beginPath(); g.arc(p[k][0] * s, p[k][1] * s, 1.8 * s, 0, 7); g.fill(); }
-    // gants
-    g.fillStyle = "#ff3b2f"; g.shadowColor = "#ff3b2f"; g.shadowBlur = 8 * s; for (const k of ["wF", "wR"]) { g.beginPath(); g.arc(p[k][0] * s, p[k][1] * s, 4.2 * s, 0, 7); g.fill(); } }
+  // Combattant « hologramme filaire » : membres en volume, grille lumineuse, gants, short, chaussures.
+  const X = k => p[k][0] * s, Y = k => p[k][1] * s;
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const ORG = "#ff7a45", EDGE = "#ffb08a", FILL0 = "rgba(255,95,40,.30)", FILL1 = "rgba(120,30,10,.30)";
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  // membre effilé de a vers b (largeurs wa, wb en unités du repère)
+  function limb(a, b, wa, wb, depth) {
+    const ax = a[0] * s, ay = a[1] * s, bx = b[0] * s, by = b[1] * s, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const ra = wa * s / 2, rb = wb * s / 2, ang = Math.atan2(dy, dx);
+    g.globalAlpha = alpha * depth;
+    const path = () => { g.beginPath(); g.moveTo(ax + nx * ra, ay + ny * ra); g.lineTo(bx + nx * rb, by + ny * rb); g.arc(bx, by, rb, ang + Math.PI / 2, ang - Math.PI / 2, true); g.lineTo(ax - nx * ra, ay - ny * ra); g.arc(ax, ay, ra, ang - Math.PI / 2, ang + Math.PI / 2, true); g.closePath(); };
+    const gr = g.createLinearGradient(ax + nx * ra, ay + ny * ra, ax - nx * ra, ay - ny * ra); gr.addColorStop(0, FILL0); gr.addColorStop(1, FILL1);
+    path(); g.fillStyle = gr; g.shadowColor = "#ff5a1f"; g.shadowBlur = 14 * s; g.fill(); g.shadowBlur = 0;
+    // grille : lignes en long + anneaux en travers (légèrement courbés pour le volume)
+    g.save(); path(); g.clip(); g.strokeStyle = "rgba(255,140,90,.55)"; g.lineWidth = .55 * s;
+    for (const o of [-.55, 0, .55]) { g.beginPath(); g.moveTo(ax + nx * ra * o, ay + ny * ra * o); g.lineTo(bx + nx * rb * o, by + ny * rb * o); g.stroke(); }
+    const n = Math.max(3, Math.round(L / (4.2 * s)));
+    for (let i = 1; i < n; i++) { const t = i / n, c = lerp([ax, ay], [bx, by], t), r = ra + (rb - ra) * t, bow = r * .35; g.beginPath(); g.moveTo(c[0] + nx * r, c[1] + ny * r); g.quadraticCurveTo(c[0] + dx / L * bow, c[1] + dy / L * bow, c[0] - nx * r, c[1] - ny * r); g.stroke(); }
+    g.restore();
+    path(); g.strokeStyle = EDGE; g.lineWidth = 1.1 * s; g.shadowColor = "#ff6a2a"; g.shadowBlur = 8 * s; g.stroke(); g.shadowBlur = 0;
+  }
+  function joint(k, depth) { g.globalAlpha = alpha * depth; g.fillStyle = "#fff3e8"; g.shadowColor = "#ffb07a"; g.shadowBlur = 8 * s; g.beginPath(); g.arc(X(k), Y(k), 1.5 * s, 0, 7); g.fill(); g.shadowBlur = 0; }
+  function glove(w, e, depth) {
+    const dx = p[w][0] - p[e][0], dy = p[w][1] - p[e][1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const c = [p[w][0] + ux * 3, p[w][1] + uy * 3]; g.globalAlpha = alpha * depth;
+    g.save(); g.translate(c[0] * s, c[1] * s); g.rotate(Math.atan2(uy, ux));
+    const gr = g.createRadialGradient(-2 * s, -2 * s, 1, 0, 0, 8 * s); gr.addColorStop(0, "rgba(255,120,70,.75)"); gr.addColorStop(1, "rgba(150,30,15,.55)");
+    g.beginPath(); g.ellipse(0, 0, 7.5 * s, 6.2 * s, 0, 0, 7); g.fillStyle = gr; g.shadowColor = "#ff3b2f"; g.shadowBlur = 14 * s; g.fill(); g.shadowBlur = 0;
+    g.strokeStyle = EDGE; g.lineWidth = 1.1 * s; g.stroke();
+    g.strokeStyle = "rgba(255,170,130,.6)"; g.lineWidth = .55 * s; g.beginPath(); g.ellipse(0, 0, 7.5 * s, 3 * s, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-4 * s, -6 * s); g.lineTo(-4 * s, 6 * s); g.stroke();
+    g.restore();
+  }
+  function shoe(a, k, depth) { const f = [p[a][0] + 9, p[a][1] + 1]; limb([p[a][0] - 1, p[a][1] - 1], f, 7.5, 6, depth); }
+  const mid = (a, b) => [(p[a][0] + p[b][0]) / 2, (p[a][1] + p[b][1]) / 2];
+  const neck = mid("sF", "sR"), pelvis = mid("hF", "hR");
+  // 1) membres arrière (plus sombres)
+  limb(p.hR, p.kR, 12, 9, .5); limb(p.kR, p.aR, 9, 6.5, .5); shoe("aR", "kR", .5);
+  limb(p.sR, p.eR, 8.5, 7, .5); limb(p.eR, p.wR, 7, 6, .5); glove("wR", "eR", .55);
+  // 2) buste et short
+  // buste d'un seul tenant : épaules larges, taille plus fine
+  (function torso() {
+    const top = [neck[0], neck[1] - 1], bot = [pelvis[0], pelvis[1] - 1], dx = (bot[0] - top[0]) * s, dy = (bot[1] - top[1]) * s, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, ux = dx / L, uy = dy / L;
+    const W = [[0, 11], [.18, 13], [.45, 12], [.75, 10], [1, 10.5]];
+    const side = sg => W.map(([t, w]) => [top[0] * s + dx * t + nx * w * s * sg, top[1] * s + dy * t + ny * w * s * sg]);
+    const R = side(1), Lf = side(-1).reverse();
+    const path = () => { g.beginPath(); g.moveTo(R[0][0] - ux * 2 * s, R[0][1] - uy * 2 * s); for (const q of R) g.lineTo(q[0], q[1]); for (const q of Lf) g.lineTo(q[0], q[1]); g.closePath(); };
+    g.globalAlpha = alpha; const gr = g.createLinearGradient(R[1][0], R[1][1], Lf[3][0], Lf[3][1]); gr.addColorStop(0, FILL0); gr.addColorStop(1, FILL1);
+    path(); g.fillStyle = gr; g.shadowColor = "#ff5a1f"; g.shadowBlur = 16 * s; g.fill(); g.shadowBlur = 0;
+    g.save(); path(); g.clip(); g.strokeStyle = "rgba(255,140,90,.5)"; g.lineWidth = .55 * s;
+    for (const o of [-.7, -.35, 0, .35, .7]) { g.beginPath(); W.forEach(([t, w], i) => { const x = top[0] * s + dx * t + nx * w * s * o, y = top[1] * s + dy * t + ny * w * s * o; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    for (let i = 1; i < 9; i++) { const t = i / 9, w = 12 * s, cx = top[0] * s + dx * t, cy = top[1] * s + dy * t; g.beginPath(); g.moveTo(cx + nx * w, cy + ny * w); g.quadraticCurveTo(cx + ux * 3 * s, cy + uy * 3 * s, cx - nx * w, cy - ny * w); g.stroke(); }
+    // pectoraux et abdos suggérés
+    g.strokeStyle = "rgba(255,170,130,.55)"; g.beginPath(); const pc = [top[0] * s + dx * .3, top[1] * s + dy * .3]; g.moveTo(pc[0] + nx * 10 * s, pc[1] + ny * 10 * s); g.quadraticCurveTo(pc[0] + ux * 4 * s, pc[1] + uy * 4 * s, pc[0] - nx * 10 * s, pc[1] - ny * 10 * s); g.stroke();
+    g.restore(); path(); g.strokeStyle = EDGE; g.lineWidth = 1.1 * s; g.shadowColor = "#ff6a2a"; g.shadowBlur = 8 * s; g.stroke(); g.shadowBlur = 0;
+  })();
+  limb([pelvis[0], pelvis[1] - 3], lerp(p.hF, p.kF, .42), 16, 14, 1); limb([pelvis[0] - 2, pelvis[1] - 3], lerp(p.hR, p.kR, .42), 15, 13, .85);
+  g.globalAlpha = alpha; g.strokeStyle = EDGE; g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo((pelvis[0] - 11) * s, (pelvis[1] - 5) * s); g.lineTo((pelvis[0] + 11) * s, (pelvis[1] - 4) * s); g.stroke(); // ceinture
+  // 3) jambe avant
+  limb(lerp(p.hF, p.kF, .3), p.kF, 11.5, 9, 1); limb(p.kF, p.aF, 9, 6.5, 1); shoe("aF", "kF", 1);
+  // 4) tête (ovale filaire) + cou
+  limb([neck[0], neck[1] - 1], [p.hd[0] - 1, p.hd[1] + 9], 7, 6.5, 1);
+  const hx = X("hd"), hy = Y("hd"), rx = 8.5 * s, ry = 10.5 * s; g.globalAlpha = alpha;
+  const hg = g.createRadialGradient(hx + 2 * s, hy - 3 * s, 1, hx, hy, ry); hg.addColorStop(0, "rgba(255,120,70,.45)"); hg.addColorStop(1, "rgba(120,30,10,.35)");
+  g.beginPath(); g.ellipse(hx, hy, rx, ry, 0, 0, 7); g.fillStyle = hg; g.shadowColor = "#ff5a1f"; g.shadowBlur = 16 * s; g.fill(); g.shadowBlur = 0;
+  g.save(); g.clip(); g.strokeStyle = "rgba(255,140,90,.55)"; g.lineWidth = .55 * s;
+  for (const f of [-.6, -.2, .2, .6]) { g.beginPath(); g.ellipse(hx, hy, rx * Math.abs(f) + .1, ry, 0, 0, 7); g.stroke(); }
+  for (const f of [-.6, -.25, .1, .45, .75]) { g.beginPath(); g.moveTo(hx - rx, hy + ry * f); g.quadraticCurveTo(hx, hy + ry * f + 2.5 * s, hx + rx, hy + ry * f); g.stroke(); }
+  g.restore(); g.strokeStyle = EDGE; g.lineWidth = 1.1 * s; g.beginPath(); g.ellipse(hx, hy, rx, ry, 0, 0, 7); g.stroke();
+  // 5) bras avant (par-dessus tout)
+  limb(p.sF, p.eF, 9, 7.5, 1); limb(p.eF, p.wF, 7.5, 6, 1); glove("wF", "eF", 1);
+  // articulations lumineuses
+  if (!ghost) { for (const k of ["sR", "eR", "kR"]) joint(k, .5); for (const k of ["sF", "eF", "hF", "hR", "kF"]) joint(k, 1); }
   g.restore();
 }
 
