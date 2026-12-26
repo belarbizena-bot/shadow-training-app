@@ -24,6 +24,9 @@ const VOICE = {
   balance: { any: ["Équilibre ! Buste au-dessus des pieds.", "Reste sur tes appuis !", "Pieds largeur d'épaules !"] }
 };
 const PRAISE = ["Bien, continue comme ça !", "Bonne garde, reste propre.", "C'est bien, respire.", "Joli, garde ce rythme.", "Bien placé, continue."];
+let wake = null;
+async function wakeOn() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) { } }
+function wakeOff() { try { wake && wake.release(); } catch (e) { } wake = null; }
 let lastSpoken = 0, lastPraise = 0, frVoice = null;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function pickVoice() { try { const vs = speechSynthesis.getVoices(); frVoice = vs.find(v => /^fr(-|_)FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; } catch (e) { } }
@@ -208,7 +211,7 @@ async function startCam() {
   await v.play().catch(() => { });
   try { await detector(); } catch (e) { stopCam(); return status("Le détecteur de posture n'a pas pu démarrer sur ce navigateur.", true); }
   $("an-round").disabled = false; status("Caméra prête. Place-toi en entier dans l'image, puis démarre le round.");
-  running = true; loopLive();
+  running = true; wakeOn(); loopLive();
 }
 function loopLive() {
   if (!running) return;
@@ -233,7 +236,7 @@ function toggleRound() {
   else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); speak("Round terminé, bien joué.", true); showResult(j); }
 }
 function stopCam() {
-  try { speechSynthesis.cancel(); } catch (e) { }
+  try { speechSynthesis.cancel(); } catch (e) { } wakeOff();
   running = false; cancelAnimationFrame(raf); round = null;
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   const v = $("an-video"); if (v) { v.srcObject = null; }

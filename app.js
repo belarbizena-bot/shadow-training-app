@@ -428,28 +428,36 @@ function comboMots(k) {
   const N = { 1: g ? "droite" : "gauche", 2: g ? "gauche" : "droite", 3: "crochet " + av, 4: "crochet " + ar, 5: "uppercut " + av, 6: "uppercut " + ar };
   return k.replace(/\b[1-6](?:-[1-6])*\b/g, m => m.split("-").map(x => N[x]).join(", "));
 }
+// Garde l'écran allumé pendant le minuteur (sinon le téléphone se met en veille et le chrono s'arrête)
+const WL = { s: null, async on() { try { if ("wakeLock" in navigator && !this.s) { this.s = await navigator.wakeLock.request("screen"); this.s.addEventListener("release", () => { this.s = null; }); } } catch (e) { } }, off() { try { this.s && this.s.release(); } catch (e) { } this.s = null; } };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && T && !T.paused) WL.on(); });
+const REST_TIPS = ["Respire par le nez, souffle long", "Bois une petite gorgée", "Relâche les épaules", "Pense à ta garde au prochain round", "Secoue les bras, détends-toi"];
 function cfg() { return { n: Math.max(1, +$("r-n").value || 1), len: Math.max(10, +$("r-len").value || 180), rest: Math.max(0, +$("r-rest").value || 0), mode: $("r-mode").value, every: Math.max(3, +$("r-every").value || 7) }; }
 function resetTimer() {
-  if (T) clearInterval(T.iv); T = null; const c = cfg();
+  if (T) clearInterval(T.iv); T = null; WL.off(); const c = cfg(); $("r-phase").style.color = "";
   $("r-phase").textContent = "PRÊT"; $("r-clock").textContent = fmt(c.len); $("r-count").textContent = `Round 1 / ${c.n}`; $("r-call").textContent = ""; $("r-arc").style.strokeDashoffset = 0; $("r-start").textContent = "Démarrer";
 }
 function phaseStart(ph) {
-  const c = T.c; T.ph = ph; T.t0 = performance.now(); T.dur = ph === "prep" ? 5 : ph === "round" ? c.len : c.rest; T.lastCall = 0; T.warned = false;
+  const c = T.c; T.ph = ph; T.t0 = performance.now(); T.dur = ph === "prep" ? 5 : ph === "round" ? c.len : c.rest; T.lastCall = 0; T.warned = false; T.cd = 99; $("r-clock").textContent = fmt(T.dur); $("r-arc").style.strokeDashoffset = 0;
   $("r-phase").textContent = ph === "prep" ? "PRÉPARE-TOI" : ph === "round" ? "COMBATS" : "REPOS";
   $("r-phase").style.color = ph === "round" ? "var(--red2)" : ph === "rest" ? "var(--ok)" : "";
   $("r-count").textContent = `Round ${T.r} / ${c.n}`;
-  if (ph === "round") { bell(); say(`Round ${T.r}`); } else if (ph === "rest") { bell(); say("Repos"); $("r-call").textContent = "Respire, bois une gorgée"; }
+  if (ph === "prep") { $("r-call").textContent = "Mets-toi en garde"; say("Prépare-toi, mets-toi en garde"); }
+  else if (ph === "round") { bell(); $("r-call").textContent = ""; say(T.r === c.n && c.n > 1 ? "Dernier round, donne tout !" : `Round ${T.r}`); }
+  else if (ph === "rest") { bell(); const tip = REST_TIPS[Math.floor(Math.random() * REST_TIPS.length)]; $("r-call").textContent = tip; say(`Repos. ${T.r} round${T.r > 1 ? "s" : ""} sur ${c.n}. ${tip}`); }
 }
 function tick() {
   const c = T.c; const el = T.paused ? T.el : (performance.now() - T.t0) / 1000; const left = T.dur - el;
   $("r-clock").textContent = fmt(Math.max(0, left));
   $("r-arc").style.strokeDashoffset = 339.3 * Math.min(1, el / T.dur);
   if (T.ph === "round") {
-    if (!T.warned && left <= 10 && T.dur > 20) { T.warned = true; beep(1000, .08, 3); if (c.mode === "sac") { $("r-call").textContent = "ACCÉLÈRE !"; say("Accélère, 10 secondes"); } }
-    if (c.mode !== "libre" && el - T.lastCall >= c.every && left > 3) { T.lastCall = el; const k = combo(); const mots = sayMode() === "mots"; const txt = mots ? comboMots(k) : k;
+    if (!T.warned && left <= 10 && T.dur > 20) { T.warned = true; beep(1000, .08, 3); if (c.mode === "sac") { $("r-call").textContent = "ACCÉLÈRE !"; say("Accélère, 10 secondes"); } else if (c.mode !== "libre") { T.lastCall = el + 2; say("10 secondes, finis fort"); } }
+    if (c.mode !== "libre" && el - T.lastCall >= c.every && left > 3) { T.lastCall = el; let k = combo(); for (let i = 0; i < 4 && k === T.lastK; i++) k = combo(); T.lastK = k; const mots = sayMode() === "mots"; const txt = mots ? comboMots(k) : k;
       $("r-call").innerHTML = esc((c.mode === "pattes" ? "Pattes : " : "") + txt) + (mots && /\d/.test(k) ? `<span class="call-n">${esc(k)}</span>` : "");
       say(mots ? txt : k.replace(/-/g, ", ")); }
   }
+  // Compte à rebours 3, 2, 1 avant chaque round (préparation et fin du repos)
+  if (!T.paused && (T.ph === "prep" || T.ph === "rest") && left > 0 && left <= 3) { const s = Math.ceil(left); if (s < T.cd) { T.cd = s; beep(660, .07); say(String(s)); $("r-call").textContent = String(s); } }
   if (left <= 0) {
     if (T.ph === "prep") phaseStart("round");
     else if (T.ph === "round") { T.done++; if (T.r >= c.n) return finish(); if (c.rest > 0) phaseStart("rest"); else { T.r++; phaseStart("round"); } }
@@ -457,16 +465,16 @@ function tick() {
   }
 }
 async function finish() {
-  clearInterval(T.iv); bell(); $("r-phase").textContent = "TERMINÉ"; $("r-call").textContent = "Bien joué ! Séance ajoutée au carnet."; say("Séance terminée, bien joué");
+  clearInterval(T.iv); WL.off(); bell(); $("r-phase").textContent = "TERMINÉ"; $("r-phase").style.color = "var(--ok)"; $("r-call").textContent = "Bien joué ! Séance ajoutée au carnet."; say("Séance terminée, bien joué");
   const ex = T.c.mode === "sac" ? "Rounds de sac" : "Rounds de shadow";
   await addLog(ex, T.done, `Minuteur : ${T.done} x ${fmt(T.c.len)}`);
   T = null; $("r-start").textContent = "Démarrer";
 }
 $("r-start").onclick = () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { }
-  if (!T) { T = { c: cfg(), r: 1, done: 0 }; phaseStart("prep"); T.iv = setInterval(tick, 200); $("r-start").textContent = "Pause"; return; }
-  if (T.paused) { T.t0 = performance.now() - T.el * 1000; T.paused = false; $("r-start").textContent = "Pause"; }
-  else { T.el = (performance.now() - T.t0) / 1000; T.paused = true; $("r-start").textContent = "Reprendre"; }
+  if (!T) { T = { c: cfg(), r: 1, done: 0 }; phaseStart("prep"); T.iv = setInterval(tick, 200); $("r-start").textContent = "Pause"; WL.on(); return; }
+  if (T.paused) { T.t0 = performance.now() - T.el * 1000; T.paused = false; $("r-start").textContent = "Pause"; $("r-phase").textContent = T.phLabel; WL.on(); }
+  else { T.el = (performance.now() - T.t0) / 1000; T.paused = true; $("r-start").textContent = "Reprendre"; T.phLabel = $("r-phase").textContent; $("r-phase").textContent = "PAUSE"; try { speechSynthesis.cancel(); } catch (e) { } WL.off(); }
 };
 $("r-reset").onclick = resetTimer;
 ["r-n", "r-len", "r-rest"].forEach(i => $(i).addEventListener("change", () => { if (!T) resetTimer(); }));
