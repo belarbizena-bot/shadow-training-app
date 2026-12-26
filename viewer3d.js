@@ -43,7 +43,11 @@ function load() {
       model.scale.setScalar(s); box.setFromObject(model); model.position.y -= box.min.y; model.position.x -= (box.min.x + box.max.x) / 2; model.position.z -= (box.min.z + box.max.z) / 2;
       model.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) { o.material.emissive = new THREE.Color(0xff4a1a); o.material.emissiveIntensity = 0.18; } } });
       scene.add(model); mixer = new THREE.AnimationMixer(model); mixer.timeScale = speed;
-      g.animations.forEach(a => clips[a.name] = a);
+      // le combattant reste sur place : on garde la hauteur des hanches, on retire le déplacement au sol
+      g.animations.forEach(a => {
+        a.tracks.forEach(t => { if (/Hips\.position$/.test(t.name)) { const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } });
+        clips[a.name] = a;
+      });
       ok();
     }, p => { if (p.total) $("v3d-st").textContent = `Chargement du combattant… ${Math.round(100 * p.loaded / p.total)} %`; }, e => ko(e));
   });
