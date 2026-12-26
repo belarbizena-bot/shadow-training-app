@@ -199,11 +199,11 @@
     if (b.dataset.tab) { stop(); tab = b.dataset.tab; render(); }
     else if (b.dataset.step != null) { const i = +b.dataset.step; openStep = openStep === i ? null : i; render(); setTimeout(() => { const el = document.querySelector(".db-st.open"); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); }
     else if (b.dataset.q) { const [i, k] = b.dataset.q.split("|").map(Number); st["q" + i] = k; persist(); render(); }
-    else if (b.dataset.drill != null) { const i = +b.dataset.drill; play(`Étape ${i + 1} : ${ETAPES[i].t}`, ETAPES[i].drill, () => { st.done[i] = true; persist(); setTimeout(render, 2500); }); }
+    else if (b.dataset.drill != null) { const i = +b.dataset.drill; play(`Étape ${i + 1} : ${ETAPES[i].t}`, ETAPES[i].drill, () => { st.done[i] = true; persist(); try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "etape", n: 1 } })); } catch (e) { } setTimeout(render, 2500); }); }
     else if (b.dataset.done != null) { st.done[+b.dataset.done] = true; persist(); openStep = Math.min(+b.dataset.done + 1, ETAPES.length - 1); render(); }
     else if (b.dataset.niv) { niv = b.dataset.niv; render(); }
     else if (b.dataset.circ) { circ = b.dataset.circ; render(); }
-    else if (b.id === "db-go") play(`Renfo : ${CIRCUITS[circ].n}`, renfoBlocks(), () => { st.renfo++; persist(); });
+    else if (b.id === "db-go") play(`Renfo : ${CIRCUITS[circ].n}`, renfoBlocks(), () => { st.renfo++; persist(); try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "renfo", n: 1 } })); } catch (e) { } });
     else if (b.id === "db-x") { stop(); $("db-player").hidden = true; render(); }
     else if (b.id === "db-pause" && R) { if (R.paused) { R.t0 = performance.now() - R.pel * 1000; R.paused = false; b.textContent = "Pause"; } else { R.pel = (performance.now() - R.t0) / 1000; R.paused = true; b.textContent = "Reprendre"; try { speechSynthesis.cancel(); } catch (er) { } } }
     else if (b.id === "db-skip" && R) { R.t0 = performance.now() - R.dur * 1000; R.paused = false; }

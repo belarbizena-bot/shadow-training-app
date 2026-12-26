@@ -233,7 +233,7 @@ function loopLive() {
 function toggleRound() {
   const b = $("an-round");
   if (!round) { round = newRound("live", $("an-disc").value); round.t0 = performance.now(); round.prevT = 0; b.textContent = "Arrêter le round"; b.classList.add("stop"); status("Round en cours…"); lastPraise = performance.now(); speak("C'est parti ! Garde haute, je te corrige en direct.", true); }
-  else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); speak("Round terminé, bien joué.", true); showResult(j); }
+  else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); speak("Round terminé, bien joué.", true); if (dur >= 60) try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "live", n: 1 } })); } catch (e) { } showResult(j); }
 }
 function stopCam() {
   try { speechSynthesis.cancel(); } catch (e) { } wakeOff();

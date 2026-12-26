@@ -506,6 +506,7 @@ async function finish() {
   clearInterval(T.iv); WL.off(); bell(); $("r-phase").textContent = "TERMINÉ"; $("r-phase").style.color = "var(--ok)"; $("r-call").textContent = "Bien joué ! Séance ajoutée au carnet."; say("Séance terminée, bien joué");
   const ex = T.c.mode === "sac" ? "Rounds de sac" : "Rounds de shadow";
   await addLog(ex, T.done, `Minuteur : ${T.done} x ${fmt(T.c.len)}`);
+  if (T.c.len >= 60) try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "round", n: T.done } })); } catch (e) { }
   T = null; $("r-start").textContent = "Démarrer";
 }
 $("r-start").onclick = () => {
@@ -636,6 +637,7 @@ renderKMat();
 ["fat", "som", "str"].forEach(k => $("k-" + k).addEventListener("input", () => $("o-" + k).textContent = $("k-" + k).value));
 $("k-go").onclick = async () => {
   S.checkin = { ts: Date.now(), fat: +$("k-fat").value, som: +$("k-som").value, str: +$("k-str").value, dur: $("k-dur").value, dou: $("k-dou").value, zone: santeOK() ? $("k-zone").value.trim().slice(0, 40) : "", ctx: $("k-ctx").value.trim().slice(0, 160), mat: [...((S.profil && S.profil.mat) || []), ...($("k-esp").checked ? ["Espace réduit"] : [])] };
+  try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "checkin", n: 1 } })); } catch (e) { }
   save("checkin", S.checkin); syncShare();
   const out = $("k-out");
   const alerte = /forte|choc/.test(S.checkin.dou);
