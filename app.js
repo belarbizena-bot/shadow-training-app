@@ -35,8 +35,8 @@ const VIEWS = [
   ["progres", "Progrès", "M3 20h18M6 16l4-5 3 3 5-7"],
   ["techniques", "Techniques", "M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"]
 ];
-const ALLVIEWS = [...VIEWS.map(v => v[0]), "club", "legal", "analyse"];
-$("tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join("");
+const ALLVIEWS = [...VIEWS.map(v => v[0]), "club", "legal", "analyse", "cours"];
+$("tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join("") + `<a href="#cours" data-k="cours">Cours</a>`;
 $("bnav").innerHTML = VIEWS.map(([k, t, p]) => `<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${t}</a>`).join("");
 function show(k) {
   if (!ALLVIEWS.includes(k) || (k === "club" && !canEdit)) k = "accueil";
@@ -47,6 +47,7 @@ function show(k) {
   window.scrollTo(0, 0);
   if (k === "progres") drawChart();
   if (k === "video") warmPose();
+  if (k === "cours" && window.STOffre) STOffre.load().then(STOffre.render);
 }
 addEventListener("hashchange", () => show(location.hash.slice(1)));
 
@@ -181,13 +182,14 @@ async function send() {
   const q = $("c-in").value.trim();
   if (!q || busy) return;
   if (window.STClubs && STClubs.intent(q)) return askClubs(q);
+  if (window.STOffre && STOffre.intent(q) && !/\b(technique|exercice|programme|corrige|comment (faire|bien))\b/i.test(q)) { S.chat.push({ role: "user", content: q }, { role: "assistant", content: STOffre.resume(), html: STOffre.chatCard() }); $("c-in").value = ""; renderChat(); return; }
   if (!sample) { S.chat.push({ role: "user", content: q }, { role: "assistant", content: "Le coach IA n'est pas disponible pour le moment. Vérifie ta connexion puis réessaie." }); $("c-in").value = ""; renderChat(); return; }
   busy = true; $("c-send").disabled = true;
   S.chat.push({ role: "user", content: q }); $("c-in").value = "";
   const a = { role: "assistant", content: "" }; S.chat.push(a); renderChat();
   const hist = S.chat.slice(0, -1).slice(-12).map(m => ({ role: m.role, content: m.content }));
   if (hist[0].role !== "user") hist.shift();
-  hist[0] = { role: "user", content: COACH_RULES + "\n" + profilTxt() + "\n\nQuestion de l'élève : " + hist[0].content };
+  hist[0] = { role: "user", content: COACH_RULES + "\n" + profilTxt() + (window.STOffre ? "\nInfos du club (données à utiliser telles quelles, ne rien inventer) : " + STOffre.resume() : "") + "\n\nQuestion de l'élève : " + hist[0].content };
   const web = $("c-web").checked || (!$("c-webwrap").hidden && /\b(club|salle|stage|séminaire|seminaire|kin[ée]|kiné|ostéo|osteo|cours près|près de chez|autour de moi|dans ma ville)/i.test(q));
   try {
     const r = await sample(hist, { modelTier: "default", cache: false, webSearch: web || undefined, onText: ({ text }) => { a.content = text; const el = $("cm" + (S.chat.length - 1)); if (el) el.innerHTML = md(text); $("c-msgs").scrollTop = 1e9; } });
@@ -834,6 +836,8 @@ async function boot() {
 }
 const h = window.claude?.hot;
 if (h && h.ready) h.ready(start); else start(h?.data ?? {});
+// Accès en lecture pour les modules (page Cours et tarifs)
+window.STApp = { get db() { return db; }, get uid() { return uid; }, get canEdit() { return canEdit; }, get S() { return S; } };
 }
 
 // Bouton « Analyse détaillée » : descend jusqu'à la zone d'envoi de vidéo
