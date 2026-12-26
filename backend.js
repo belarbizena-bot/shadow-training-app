@@ -28,7 +28,7 @@ async function afterLogin() {
 async function init() {
   const { data } = await sb.auth.getSession(); session = data.session;
   sb.auth.onAuthStateChange((_e, s) => { const was = !!session; session = s; if (s && !was) afterLogin(); });
-  if (session) afterLogin(); else showGate("mail");
+  if (session) afterLogin(); else showGate("mail", /error_code=otp_expired|error=access_denied/.test(location.hash) ? "Ce lien a déjà servi ou a expiré : redemande un e-mail." : "");
 }
 document.addEventListener("DOMContentLoaded", () => {
   $("gate-send").onclick = async () => {
@@ -39,14 +39,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("gate-send").disabled = false;
     if (error) $("gate-msg").textContent = "Envoi impossible pour le moment. Réessaie dans quelques minutes.";
     else showGate("sent");
-  };
-  $("gate-verify").onclick = async () => {
-    const email = $("gate-email").value.trim(), token = $("gate-otp").value.replace(/\s/g, "");
-    if (!/^\d{6,10}$/.test(token)) { $("gate-msg").textContent = "Le code contient uniquement des chiffres."; return; }
-    $("gate-verify").disabled = true;
-    const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-    $("gate-verify").disabled = false;
-    if (error) $("gate-msg").textContent = "Code incorrect ou expiré. Redemande un e-mail.";
   };
   $("gate-again").onclick = () => showGate("mail");
   $("gate-redeem").onclick = async () => {
