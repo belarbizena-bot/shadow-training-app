@@ -591,6 +591,13 @@ $("d-add").onclick = async () => {
 };
 
 // ---------- Techniques ----------
+// Lien vers des vidéos de démonstration (recherche YouTube) : visuel fiable réalisé par de vrais entraîneurs
+function ytUrl(t) {
+  const base = t.n.replace(/\s*\(.*?\)\s*/g, " ").replace(/[:«»]/g, " ").trim();
+  const alias = (t.n.match(/\(([^)]+)\)/) || [, ""])[1].split("/")[0].trim();
+  const q = `${base} ${alias} ${t.cat === "sub" ? "jjb mma" : ""} technique tutoriel`.replace(/\s+/g, " ").trim();
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+}
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
   const list = ST.techniques.filter(t => (!d || (d === "__sub" ? t.cat === "sub" : t.d.includes(d))) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));
@@ -600,7 +607,7 @@ function renderTech() {
     <div class="k">Image à garder en tête</div><p class="small">« ${esc(t.consigne)} »</p>
     <div class="k">Exercice éducatif</div><p class="small">${esc(t.educatif)}</p>
     ${t.secu ? `<p class="tech-secu">⚠️ ${esc(t.secu)}</p>` : ""}
-    <button class="small" data-ask="${esc(t.n)}">Demander au coach</button></article>`).join("") || `<p class="mute">Aucune technique trouvée.</p>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="small" data-ask="${esc(t.n)}">Demander au coach</button><a class="small tech-vid" href="${esc(ytUrl(t))}" target="_blank" rel="noopener">▶ Voir des démonstrations vidéo</a></div></article>`).join("") || `<p class="mute">Aucune technique trouvée.</p>`;
   if (window.STView3D) STView3D.attach($("t-list")); else addEventListener("stview3d-ready", () => STView3D.attach($("t-list")), { once: true });
 }
 $("t-disc").onchange = renderTech; $("t-q").oninput = renderTech;
