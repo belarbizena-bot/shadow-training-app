@@ -45,7 +45,7 @@ function load() {
       scene.add(model); mixer = new THREE.AnimationMixer(model); mixer.timeScale = speed;
       // le combattant reste sur place : on garde la hauteur des hanches, on retire le déplacement au sol
       g.animations.forEach(a => {
-        a.tracks.forEach(t => { if (/Hips\.position$/.test(t.name)) { const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } });
+        a.tracks.forEach(t => { if (/Hips\.position$/.test(t.name)) { const v = t.values, x0 = 0, z0 = 0; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } });
         clips[a.name] = a;
       });
       ok();
