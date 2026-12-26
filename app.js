@@ -532,7 +532,7 @@ $("d-add").onclick = async () => {
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
   const list = ST.techniques.filter(t => (!d || t.d.includes(d)) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));
-  $("t-list").innerHTML = list.map(t => `<article class="tech">${window.STAnim && STAnim.has(t.n) ? `<canvas class="holo" data-anim="${esc(t.n)}" role="img" aria-label="Animation hologramme : ${esc(t.n)}"></canvas><div class="note" style="text-align:center">Touche l'animation pour la ralentir</div>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
+  $("t-list").innerHTML = list.map(t => `<article class="tech">${window.STAnim && STAnim.has(t.n) ? `<canvas class="holo" data-anim="${esc(t.n)}" role="img" aria-label="Animation hologramme : ${esc(t.n)}"></canvas><div class="note" style="text-align:center">Points et lignes blancs : le squelette tel que MediaPipe le voit · angles en degrés · touche pour la vitesse réelle</div>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
     <div class="k">Étapes</div><ol>${t.etapes.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
     <div class="k">Erreurs fréquentes</div><ul>${t.erreurs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <div class="k">Image à garder en tête</div><p class="small">« ${esc(t.consigne)} »</p>

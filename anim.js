@@ -35,7 +35,34 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const mix = (a, b, t) => Object.fromEntries(Object.keys(B).map(k => [k, [a[k][0] + (b[k][0] - a[k][0]) * t, a[k][1] + (b[k][1] - a[k][1]) * t]]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function draw(g, W, pose, label, trail, slow) {
+// Points façon MediaPipe Pose (visage, mains, talons, pointes de pied) déduits du combattant
+function mpPoints(p) {
+  const h = p.hd, q = {};
+  q.nez = [h[0] + 8, h[1] + 1]; q.oeil = [h[0] + 6, h[1] - 2]; q.oreille = [h[0] - 2, h[1] - 1]; q.bouche = [h[0] + 6, h[1] + 5];
+  for (const S of ["F", "R"]) {
+    const w = p["w" + S], e = p["e" + S], dx = w[0] - e[0], dy = w[1] - e[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    q["index" + S] = [w[0] + ux * 7 - uy * 2, w[1] + uy * 7 + ux * 2]; q["auri" + S] = [w[0] + ux * 6 + uy * 3, w[1] + uy * 6 - ux * 3]; q["pouce" + S] = [w[0] + ux * 3 - uy * 4, w[1] + uy * 3 + ux * 4];
+    const a = p["a" + S]; q["talon" + S] = [a[0] - 3, a[1] + 2]; q["pied" + S] = [a[0] + 10, a[1] + 2];
+  }
+  return q;
+}
+const ang = (a, b, c) => { const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]]; const d = (v1[0] * v2[0] + v1[1] * v2[1]) / ((Math.hypot(...v1) * Math.hypot(...v2)) || 1); return Math.round(Math.acos(Math.max(-1, Math.min(1, d))) * 180 / Math.PI); };
+function drawMP(g, p, s) {
+  const q = mpPoints(p), P = k => p[k] || q[k];
+  const LINKS = [["sF", "sR"], ["sF", "eF"], ["eF", "wF"], ["wF", "indexF"], ["wF", "auriF"], ["wF", "pouceF"], ["indexF", "auriF"], ["sR", "eR"], ["eR", "wR"], ["wR", "indexR"], ["wR", "auriR"], ["wR", "pouceR"], ["indexR", "auriR"], ["sF", "hF"], ["sR", "hR"], ["hF", "hR"], ["hF", "kF"], ["kF", "aF"], ["aF", "talonF"], ["aF", "piedF"], ["talonF", "piedF"], ["hR", "kR"], ["kR", "aR"], ["aR", "talonR"], ["aR", "piedR"], ["talonR", "piedR"], ["oeil", "oreille"], ["oeil", "nez"], ["bouche", "nez"]];
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 1.5 * s; g.shadowColor = "#000"; g.shadowBlur = 4 * s;
+  for (const [a, b] of LINKS) { const A = P(a), B = P(b); g.globalAlpha = /R$/.test(a) || /R$/.test(b) ? .45 : .9; g.beginPath(); g.moveTo(A[0] * s, A[1] * s); g.lineTo(B[0] * s, B[1] * s); g.stroke(); }
+  g.shadowBlur = 0;
+  for (const k of [...Object.keys(p).filter(k => k !== "hd"), ...Object.keys(q)]) { const A = P(k); g.globalAlpha = /R$/.test(k) ? .5 : 1; g.fillStyle = "#35d07f"; g.beginPath(); g.arc(A[0] * s, A[1] * s, 1.8 * s, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = .5 * s; g.stroke(); }
+  // angles (calculés comme dans l'analyse vidéo)
+  g.globalAlpha = 1; g.font = `700 ${Math.max(9, 6.2 * s)}px Barlow, system-ui, sans-serif`; g.textAlign = "left";
+  for (const [a, b, c, dxl, rear] of [["sF", "eF", "wF", 5, 0], ["hF", "kF", "aF", 6, 0], ["sR", "eR", "wR", -16, 1], ["hR", "kR", "aR", -18, 1]]) {
+    const v = ang(p[a], p[b], p[c]); g.fillStyle = rear ? "rgba(190,230,210,.7)" : "#b9ffd9"; g.fillText(v + "°", (p[b][0] + dxl) * s, (p[b][1] + 2) * s);
+  }
+  g.restore();
+}
+function draw(g, W, pose, label, trail, slow, step) {
   const s = W / 200;
   g.clearRect(0, 0, W, W);
   const bg = g.createRadialGradient(W * .55, W * .45, 10, W * .55, W * .45, W * .75); bg.addColorStop(0, "#2a1210"); bg.addColorStop(1, "#08080b");
@@ -47,10 +74,13 @@ function draw(g, W, pose, label, trail, slow) {
   g.fillStyle = "rgba(255,120,70,.10)"; g.beginPath(); g.ellipse(108 * s, 186 * s, 52 * s, 7 * s, 0, 0, 7); g.fill();
   // traînée
   strokeFig(g, pose, s, 1, false);
+  drawMP(g, pose, s);
   // lignes de balayage
   g.fillStyle = "rgba(255,255,255,.025)"; for (let y = 0; y < W; y += 4) g.fillRect(0, y, W, 1);
   if (label) { let fs = Math.max(12, 11 * s); g.font = `600 ${fs}px Barlow, system-ui, sans-serif`; while (fs > 8 && g.measureText(label).width > W * .94) { fs -= 1; g.font = `600 ${fs}px Barlow, system-ui, sans-serif`; } g.textAlign = "center"; g.fillStyle = "#ffd2bd"; g.shadowColor = "#ff6a2a"; g.shadowBlur = 10; g.fillText(label, W / 2, 16 * s); g.shadowBlur = 0; }
-  if (slow) { g.font = `600 ${10 * s}px Barlow, system-ui`; g.textAlign = "right"; g.fillStyle = "#a49f97"; g.fillText("ralenti", W - 6 * s, W - 6 * s); }
+  g.font = `600 ${Math.max(10, 8 * s)}px Barlow, system-ui`; g.fillStyle = "#a49f97";
+  if (step) { g.textAlign = "left"; g.fillText(`Étape ${step[0]}/${step[1]}`, 6 * s, W - 6 * s); }
+  g.textAlign = "right"; g.fillText(slow ? "vitesse réelle" : "ralenti détaillé", W - 6 * s, W - 6 * s);
 }
 function strokeFig(g, p, s, alpha, ghost) {
   // Combattant « hologramme filaire » : membres en volume, grille lumineuse, gants, short, chaussures.
@@ -144,14 +174,15 @@ function loop(now) {
   if (!reduce) for (const pl of players.values()) {
     if (!pl.vis || !pl.c.isConnected) continue;
     if (now - pl.last < 33) continue; pl.last = now; size(pl);
-    const f = pl.f, k = f[pl.i], n = f[(pl.i + 1) % f.length], dur = k.d * (pl.slow ? 3 : 1);
+    const f = pl.f, k = f[pl.i], n = f[(pl.i + 1) % f.length], dur = k.d * (pl.slow ? 1 : 2.6);
     let t = (now - pl.t0) / dur;
     if (t >= 1) { pl.i = (pl.i + 1) % f.length; pl.t0 = now; t = 0; }
-    const hold = .35; const u = t < hold ? 0 : ease((t - hold) / (1 - hold));
+    const hold = pl.slow ? .35 : .45; const u = t < hold ? 0 : ease((t - hold) / (1 - hold));
     const pose = mix(k.p, n.p, u);
     pl.trail.push(pose); if (pl.trail.length > 4) pl.trail.shift();
     const lab = (u > 0 ? n.t : k.t) || pl.lab || ""; pl.lab = lab;
-    draw(pl.c.getContext("2d"), pl.c.width, pose, lab, [], pl.slow);
+    const steps = f.filter(x => x.t).length, idx = f.slice(0, (u > 0 ? pl.i + 1 : pl.i) % f.length + 1).filter(x => x.t).length || steps;
+    draw(pl.c.getContext("2d"), pl.c.width, pose, lab, [], pl.slow, [Math.max(1, idx), steps]);
   }
   requestAnimationFrame(loop);
 }
