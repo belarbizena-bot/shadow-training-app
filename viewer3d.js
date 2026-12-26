@@ -42,8 +42,10 @@ function load() {
   });
   return loading;
 }
-function play(name) {
-  const clip = clips[name]; if (!clip || !mixer) return;
+function play(spec) {
+  // "Nom" ou "Nom@début-fin" (en secondes) pour ne jouer qu'une partie du mouvement
+  const [name, range] = String(spec).split("@"); let clip = clips[name]; if (!clip || !mixer) return;
+  if (range) { const [t0, t1] = range.split("-").map(Number); const key = spec; if (!clips[key]) clips[key] = THREE.AnimationUtils.subclip(clip, key, Math.round(t0 * 30), Math.round(t1 * 30), 30); clip = clips[key]; }
   const act = mixer.clipAction(clip); act.reset(); act.setLoop(THREE.LoopRepeat);
   if (current && current !== act) act.crossFadeFrom(current, 0.25, false);
   act.play(); current = act;

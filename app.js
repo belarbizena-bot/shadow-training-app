@@ -694,12 +694,11 @@ $("lg-ver").textContent = `Version ${L.version}, mise à jour le ${L.maj}.`; $("
 
 // ---------- Combattant 3D (animations Meshy) ----------
 const CLIP3D = {
-  "La garde et la position": "Combat_Stance",
+  "La garde et la position": "Boxing_Guard_Prep_Straight_Punch@0-1.6",
   "Jab (direct bras avant)": "Left_Jab_from_Guard",
   "Direct bras arrière (cross)": "Right_Jab_from_Guard",
   "Crochet avant": "Left_Hook_from_Guard",
-  "Uppercut": "Left_Uppercut_from_Guard",
-  "Esquives et rotations": "Stand_Dodge",
+  "Uppercut": "Right_Uppercut_from_Guard",
   "Coup de pied circulaire (middle kick)": "Roundhouse_Kick",
   "Bandal chagui (taekwondo)": "Roundhouse_Kick",
   "Teep (coup de pied de face repoussant)": "Boxing_Guard_Right_Straight_Kick",
