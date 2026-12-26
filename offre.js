@@ -106,7 +106,9 @@
     const el = $("of-pay"); if (!el) return;
     const C = cfg(), q = new URLSearchParams(location.search).get("paiement");
     const head = `<h3>Payer en ligne</h3>${q === "ok" ? `<p class="of-ok">Paiement reçu, merci ! Ta facture arrive par e-mail. L'abonnement s'active dans quelques secondes.</p>` : q === "annule" ? `<p class="mute small">Paiement annulé : rien n'a été prélevé.</p>` : ""}`;
-    if (LOC() || !A().uid) { el.innerHTML = head + `<p class="mute small">Crée ton compte pour t'abonner en ligne et retrouver tes factures.</p>`; return; }
+    let connecte = false;
+    try { if (!LOC() && window.ST_SB) { const { data: ss } = await window.ST_SB.auth.getSession(); connecte = !!(ss && ss.session); } } catch (e) { }
+    if (!connecte) { el.innerHTML = head + `<p class="mute small">${LOC() ? "Tu es en mode essai sans compte : appuie sur Déconnexion en haut, puis connecte-toi avec ton e-mail pour payer en ligne." : "Connecte-toi avec ton e-mail pour t'abonner en ligne et retrouver tes factures."}</p>`; return; }
     el.innerHTML = head + `<p class="mute small">Chargement…</p>`;
     let st; try { st = await payCall({}); } catch (e) { el.innerHTML = head + `<p class="mute small">Paiement en ligne indisponible pour le moment. ${esc(C.infos.paiement || "")}</p>`; return; }
     if (st && st.not_configured) { el.innerHTML = head + `<p class="mute small">Le paiement en ligne n'est pas encore activé par le club. ${esc(C.infos.paiement || "")}</p>`; return; }
