@@ -37,7 +37,7 @@
 
   async function load() {
     try {
-      if (A().db && !LOC()) { const s = await db.doc("clubinfo/config").get(); if (s.exists) { CFG = s.data(); return CFG; } }
+      if (A().db && !LOC()) { const s = await A().db.doc("clubinfo/config").get(); if (s.exists) { CFG = s.data(); return CFG; } }
       const l = localStorage.getItem(LSK); if (l) { CFG = JSON.parse(l); return CFG; }
     } catch (e) { }
     CFG = DEMO; return CFG;
@@ -238,6 +238,7 @@
   }
 
   addEventListener("hashchange", () => { if (location.hash === "#cours") load().then(render); });
+  try { if (window.ST_SB) window.ST_SB.auth.onAuthStateChange(() => { if (location.hash === "#cours") setTimeout(pay, 300); }); } catch (e) { }
   window.STOffre = { load, render, resume, intent, chatCard };
   load().then(() => { if (location.hash === "#cours") render(); });
 })();
