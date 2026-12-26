@@ -33,7 +33,7 @@
     return { lat: round2(+j[0].lat), lon: round2(+j[0].lon), label: (j[0].display_name || city).split(",").slice(0, 2).join(",") };
   }
   async function overpass(lat, lon, radius) {
-    const q = `[out:json][timeout:20];(nwr["sport"~"${ALL}"](around:${radius},${lat},${lon});nwr["leisure"~"sports_centre|fitness_centre|sports_hall"]["name"~"box|judo|karat|mma|kick|tha[iï]|jiu|lutte|dojo|fight|combat|taekwon|krav|savate|martia",i](around:${radius},${lat},${lon}););out center tags 80;`;
+    const q = `[out:json][timeout:20];(nwr["sport"~"(^|;)(${ALL})(;|$)"](around:${radius},${lat},${lon});nwr["leisure"~"sports_centre|fitness_centre|sports_hall"]["name"~"box|judo|karat|mma|kick|tha[iï]|jiu|lutte|dojo|fight|combat|taekwon|krav|savate|martia",i](around:${radius},${lat},${lon}););out center tags 80;`;
     const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
     if (!r.ok) throw new Error("overpass");
     return (await r.json()).elements || [];
@@ -46,6 +46,8 @@
       const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if (la == null) continue;
       const key = name.toLowerCase().replace(/\W/g, ""); if (seen.has(key)) continue; seen.add(key);
       const sp = String(t.sport || "").split(";").map(s => s.trim()).filter(Boolean);
+      const combat = sp.some(s => FR[s] || FR[s.replace(/s$/, "")]) || /box|judo|karat|mma|kick|tha[iï]|jiu|lutte|dojo|fight|combat|taekwon|krav|savate|martia|grappl|sambo|aïkido|aikido/i.test(name);
+      if (!combat) continue;
       const addr = [[t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), t["addr:city"]].filter(Boolean).join(", ");
       const web = /^https?:\/\//.test(t.website || t["contact:website"] || "") ? (t.website || t["contact:website"]) : "";
       const tel = (t.phone || t["contact:phone"] || "").replace(/[^\d+ ]/g, "").trim();
