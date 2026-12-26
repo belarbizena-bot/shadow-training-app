@@ -411,10 +411,22 @@ function say(text) {
   const fallback = () => { try { const u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { } };
   if (tts) tts.speak(text, { language: "fr", rate: 1.15 }).catch(fallback); else fallback();
 }
+const isDebutant = () => /débutant/i.test(S.profil.niv || "");
+function sayMode() { const v = $("r-say") ? $("r-say").value : "auto"; return v === "auto" ? (isDebutant() ? "mots" : "chiffres") : v; }
 function combo() {
   const sets = ST.comboSets[S.profil.disc] || ["boxe"];
-  const pool = sets.flatMap(k => ST.combos[k]);
+  let pool = sets.flatMap(k => ST.combos[k] || []);
+  // Niveau plus élevé : on ajoute les enchaînements longs (1-1-2-6-5…)
+  if (!isDebutant() && sets.includes("boxe")) pool = pool.concat(ST.combos.boxeAvance || [], ST.combos.boxeAvance || []);
   return pool[Math.floor(Math.random() * pool.length)];
+}
+// 1 = direct avant, 2 = direct arrière, 3 = crochet avant, 4 = crochet arrière, 5 = uppercut avant, 6 = uppercut arrière.
+// En garde orthodoxe le bras avant est le gauche ; en fausse garde on inverse.
+function comboMots(k) {
+  const g = /fausse|droite devant|gaucher/i.test(S.profil.garde || "");
+  const av = g ? "droit" : "gauche", ar = g ? "gauche" : "droit";
+  const N = { 1: g ? "droite" : "gauche", 2: g ? "gauche" : "droite", 3: "crochet " + av, 4: "crochet " + ar, 5: "uppercut " + av, 6: "uppercut " + ar };
+  return k.replace(/\b[1-6](?:-[1-6])*\b/g, m => m.split("-").map(x => N[x]).join(", "));
 }
 function cfg() { return { n: Math.max(1, +$("r-n").value || 1), len: Math.max(10, +$("r-len").value || 180), rest: Math.max(0, +$("r-rest").value || 0), mode: $("r-mode").value, every: Math.max(3, +$("r-every").value || 7) }; }
 function resetTimer() {
@@ -434,7 +446,9 @@ function tick() {
   $("r-arc").style.strokeDashoffset = 339.3 * Math.min(1, el / T.dur);
   if (T.ph === "round") {
     if (!T.warned && left <= 10 && T.dur > 20) { T.warned = true; beep(1000, .08, 3); if (c.mode === "sac") { $("r-call").textContent = "ACCÉLÈRE !"; say("Accélère, 10 secondes"); } }
-    if (c.mode !== "libre" && el - T.lastCall >= c.every && left > 3) { T.lastCall = el; const k = combo(); $("r-call").textContent = (c.mode === "pattes" ? "Pattes : " : "") + k; say(k.replace(/-/g, ", ")); }
+    if (c.mode !== "libre" && el - T.lastCall >= c.every && left > 3) { T.lastCall = el; const k = combo(); const mots = sayMode() === "mots"; const txt = mots ? comboMots(k) : k;
+      $("r-call").innerHTML = esc((c.mode === "pattes" ? "Pattes : " : "") + txt) + (mots && /\d/.test(k) ? `<span class="call-n">${esc(k)}</span>` : "");
+      say(mots ? txt : k.replace(/-/g, ", ")); }
   }
   if (left <= 0) {
     if (T.ph === "prep") phaseStart("round");

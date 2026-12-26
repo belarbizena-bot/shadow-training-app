@@ -138,7 +138,8 @@ window.ST = {
 
   // Enchaînements annoncés par le minuteur (1 = jab, 2 = direct, 3 = crochet avant, 4 = crochet arrière, 5/6 = uppercuts)
   combos: {
-    boxe: ["1", "1-2", "1-1-2", "1-2-3", "1-2-3-2", "1-6-3-2", "2-3-2", "1-2, esquive, 2", "1-2, rotation, 3", "3 au corps, 3 à la tête", "1-2-5-2", "double jab, direct"],
+    boxe: ["1", "1-2", "1-1-2", "1-2-3", "1-2-3-2", "2-3-2", "1-2, esquive, 2", "1-2, rotation, 3", "3 au corps, 3 à la tête", "1-2-5-2", "1-1, 2"],
+    boxeAvance: ["1-1-2-6-5", "1-2-3-6-3-2", "1-6-3-2", "2-5-2-3", "1-2-3, esquive, 3-2", "1-2, rotation, 3-2-5", "3 au corps, 3 à la tête, 2", "1-1-2-3-2-5", "4-3-2", "1-2-5-6-3-2", "jab au corps, 2-3"],
     pieds: ["1-2, middle kick", "1-2-3, low kick", "teep", "jab, teep", "1-2, genou", "low kick, direct", "1-2-3-2, middle kick", "middle kick, 2-3", "switch kick", "1, low kick, 2"],
     sol: ["sprawl", "changement de niveau", "double-leg", "sprawl, retour debout", "1-2, double-leg", "shrimp gauche, shrimp droite", "pont et rotation", "1-2, sprawl, 2"],
     savate: ["chassé frontal", "1-2, fouetté", "revers, direct", "chassé bas, 1-2", "fouetté médian, 2", "1, chassé"],

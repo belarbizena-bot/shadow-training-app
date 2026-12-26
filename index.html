@@ -280,6 +280,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .clock{font-family:"Barlow Condensed";font-size:clamp(56px,16vw,92px);line-height:1}
 .phase{font-weight:600;letter-spacing:.5px}
 .call{min-height:70px;text-align:center;font-family:"Barlow Condensed";font-size:clamp(28px,7vw,40px);color:var(--glow);text-shadow:0 0 18px rgba(255,110,60,.55)}
+.call-n{display:block;font-family:Barlow,system-ui,sans-serif;font-size:14px;color:var(--mute);text-shadow:none;margin-top:2px;letter-spacing:1px}
 .preset{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 <section class="view" id="v-analyse">
@@ -292,7 +293,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       <div class="an-modes" id="an-modes"><button data-m="live">🎥 Caméra en direct</button><button data-m="up">📁 Vidéo (30 s max)</button></div>
       <label for="an-disc">Discipline</label><select id="an-disc"></select>
       <div id="an-live">
-        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn" id="an-cam">Ouvrir la caméra</button><button class="ghost" id="an-flip">Changer de caméra</button><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)"><input type="checkbox" id="an-sound" checked style="width:auto"> Bip d'alerte</label></div>
+        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn" id="an-cam">Ouvrir la caméra</button><button class="ghost" id="an-flip">Changer de caméra</button><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)"><input type="checkbox" id="an-voice" checked style="width:auto"> 🗣️ Voix du coach</label><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)"><input type="checkbox" id="an-sound" checked style="width:auto"> Bip d'alerte</label></div>
         <button class="btn" id="an-round" disabled style="width:100%;margin-top:12px">Démarrer le round</button>
       </div>
       <div id="an-up" hidden>
@@ -331,6 +332,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       </div>
       <label for="r-mode">Mode</label>
       <select id="r-mode"><option value="libre">Libre (bips seulement)</option><option value="shadow" selected>Shadow : enchaînements annoncés</option><option value="pattes">Pattes d'ours : annonce pour le partenaire</option><option value="sac">Sac : enchaînements et accélérations</option></select>
+      <label for="r-say">Annonces des coups</label>
+      <select id="r-say"><option value="auto" selected>Automatique selon mon niveau</option><option value="mots">En mots : gauche, droite, crochet… (débutant)</option><option value="chiffres">En chiffres : 1-2-3… (confirmé)</option></select>
+      <p class="note" style="margin:4px 0 0">Les chiffres : 1 = direct bras avant, 2 = direct bras arrière, 3 = crochet avant, 4 = crochet arrière, 5 = uppercut avant, 6 = uppercut arrière.</p>
       <label for="r-every">Une annonce toutes les (secondes)</label><input id="r-every" type="number" min="3" max="30" value="7">
       <label class="row" style="margin-top:12px"><input type="checkbox" id="r-voice" checked style="width:auto;min-height:0"> Annoncer à voix haute</label>
       <p class="note">Les enchaînements suivent ta discipline (profil). 1 = jab, 2 = direct, 3 = crochet avant, 4 = crochet arrière, 5 et 6 = uppercuts. À la fin, la séance s'ajoute à ton carnet.</p>
@@ -518,12 +522,12 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
 <script src="backend.js?v=17"></script>
-<script src="data.js?v=17"></script>
+<script src="data.js?v=29"></script>
 <script src="legal.js?v=17"></script>
 <script src="anim.js?v=17"></script>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 <script type="module" src="pose.js?v=17"></script>
-<script type="module" src="live.js?v=17"></script>
+<script type="module" src="live.js?v=29"></script>
 <script type="module" src="viewer3d.js?v=26"></script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>

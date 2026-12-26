@@ -16,7 +16,29 @@ const ISSUES = {
 
 // ---------- État ----------
 let det = null, detMode = null, stream = null, facing = "user", objUrl = null, raf = 0, running = false, lastTs = -1;
-let round = null, lastAlert = 0, sound = true;
+let round = null, lastAlert = 0, sound = true, voice = true;
+// ---------- Voix du coach (synthèse vocale du téléphone, rien n'est envoyé) ----------
+const VOICE = {
+  guard_low: { left: ["Main gauche, remonte !", "Gauche à la joue !"], right: ["Main droite, remonte !", "Droite à la joue !"], any: ["Les mains, remonte la garde !", "Garde haute !", "Mains aux joues !"] },
+  elbow_out: { left: ["Coude gauche, rentre-le !"], right: ["Coude droit, rentre-le !"], any: ["Coude serré !", "Ramène le coude devant les côtes !"] },
+  balance: { any: ["Équilibre ! Buste au-dessus des pieds.", "Reste sur tes appuis !", "Pieds largeur d'épaules !"] }
+};
+const PRAISE = ["Bien, continue comme ça !", "Bonne garde, reste propre.", "C'est bien, respire.", "Joli, garde ce rythme.", "Bien placé, continue."];
+let lastSpoken = 0, lastPraise = 0, frVoice = null;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function pickVoice() { try { const vs = speechSynthesis.getVoices(); frVoice = vs.find(v => /^fr(-|_)FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; } catch (e) { } }
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
+function speak(text, force) {
+  if (!voice || !("speechSynthesis" in window)) return;
+  const now = performance.now();
+  if (!force && (now - lastSpoken < 4000 || speechSynthesis.speaking)) return;
+  lastSpoken = now;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; if (frVoice) u.voice = frVoice; u.rate = 1.08; u.pitch = 1; if (force) speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+}
+function sayIssue(iss) {
+  const V = VOICE[iss.issue]; if (!V) return;
+  speak(pick((iss.side && V[iss.side]) || V.any));
+}
 
 // ---------- Vérifications du navigateur ----------
 function support() {
@@ -151,6 +173,7 @@ function alertUser(iss) {
   clearTimeout(alertUser.t); alertUser.t = setTimeout(() => el.classList.remove("on"), 1800);
   if (sound) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.15, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.18); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.2); } catch (e) { } }
   try { navigator.vibrate && navigator.vibrate(120); } catch (e) { }
+  sayIssue(iss);
 }
 
 // ---------- UI commune ----------
@@ -198,6 +221,7 @@ function loopLive() {
     if (round) {
       const t = (ts - round.t0) / 1000; const iss = feed(round, lms, t);
       if (iss) alertUser(iss);
+      else if (voice && t > 8) { const now = performance.now(); if (now - lastAlert > 12000 && now - lastPraise > 15000 && now - lastSpoken > 6000 && lms && lms[0]) { lastPraise = now; speak(pick(PRAISE)); } }
       $("an-timer").textContent = fmt(t);
     }
   }
@@ -205,10 +229,11 @@ function loopLive() {
 }
 function toggleRound() {
   const b = $("an-round");
-  if (!round) { round = newRound("live", $("an-disc").value); round.t0 = performance.now(); round.prevT = 0; b.textContent = "Arrêter le round"; b.classList.add("stop"); status("Round en cours…"); }
-  else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); showResult(j); }
+  if (!round) { round = newRound("live", $("an-disc").value); round.t0 = performance.now(); round.prevT = 0; b.textContent = "Arrêter le round"; b.classList.add("stop"); status("Round en cours…"); lastPraise = performance.now(); speak("C'est parti ! Garde haute, je te corrige en direct.", true); }
+  else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); speak("Round terminé, bien joué.", true); showResult(j); }
 }
 function stopCam() {
+  try { speechSynthesis.cancel(); } catch (e) { }
   running = false; cancelAnimationFrame(raf); round = null;
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   const v = $("an-video"); if (v) { v.srcObject = null; }
@@ -269,6 +294,7 @@ function init() {
   $("an-flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; if (stream) startCam(); };
   $("an-round").onclick = toggleRound;
   $("an-sound").onchange = e => sound = e.target.checked;
+  if ($("an-voice")) $("an-voice").onchange = e => { voice = e.target.checked; if (!voice) try { speechSynthesis.cancel(); } catch (er) { } };
   $("an-pick").onclick = () => $("an-file").click();
   $("an-file").onchange = e => { pickFile(e.target.files[0]); e.target.value = ""; };
   $("an-upgo").onclick = analyseUpload;
