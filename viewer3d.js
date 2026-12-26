@@ -26,7 +26,7 @@ function resize() { if (!renderer || !activeBox) return; const w = activeBox.cli
 function load() {
   if (loading) return loading;
   loading = new Promise((ok, ko) => {
-    new GLTFLoader().load(new URL("3d/combattant.glb", location.href).href, g => {
+    new GLTFLoader().load(new URL("3d/combattant.glb?v=26", location.href).href, g => {
       const model = g.scene;
       const box = new THREE.Box3().setFromObject(model), h = box.max.y - box.min.y || 1;
       model.scale.setScalar(1.8 / h); box.setFromObject(model); model.position.y -= box.min.y; model.position.x -= (box.min.x + box.max.x) / 2; model.position.z -= (box.min.z + box.max.z) / 2;

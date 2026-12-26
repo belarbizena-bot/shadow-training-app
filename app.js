@@ -700,12 +700,10 @@ const CLIP3D = {
   "Crochet avant": "Left_Hook_from_Guard",
   "Uppercut": "Right_Uppercut_from_Guard",
   "Coup de pied circulaire (middle kick)": "High_Kick",
-  "Esquives et rotations": "Dodge_and_Counter",
   "Les chutes (ukemi)": "Roll_Dodge",
   "Bandal chagui (taekwondo)": "Step_in_High_Kick",
   "Teep (coup de pied de face repoussant)": "Boxing_Guard_Right_Straight_Kick",
   "Mae-geri et gyaku-zuki (karaté)": "Boxing_Guard_Right_Straight_Kick",
-  "Clinch (muay-thaï)": "Boxing_Guard_Step_Knee_Strike",
   "Shadow boxing efficace": "Punch_Combo"
 };
 
