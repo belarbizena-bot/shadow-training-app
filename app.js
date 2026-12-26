@@ -598,10 +598,16 @@ function ytUrl(t) {
   const q = `${base} ${alias} ${t.cat === "sub" ? "jjb mma" : ""} technique tutoriel`.replace(/\s+/g, " ").trim();
   return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
 }
+// Photo libre de droits (Wikimedia Commons), avec le crédit obligatoire
+function techImg(t) {
+  const f = t.img.f, page = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_"));
+  const src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=640";
+  return `<figure class="tech-img"><img src="${esc(src)}" alt="${esc(t.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Photo : ${esc(t.img.by)} · ${esc(t.img.lic)} · <a href="${esc(page)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
+}
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
   const list = ST.techniques.filter(t => (!d || (d === "__sub" ? t.cat === "sub" : t.d.includes(d))) && (!q || (t.n + t.etapes.join(" ")).toLowerCase().includes(q)));
-  $("t-list").innerHTML = list.map(t => `<article class="tech">${CLIP3D[t.n] ? `<div class="v3box" data-v3="${esc(CLIP3D[t.n])}" role="button" aria-label="Voir le boxeur néon : ${esc(t.n)}"></div>` : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
+  $("t-list").innerHTML = list.map(t => `<article class="tech">${CLIP3D[t.n] ? `<div class="v3box" data-v3="${esc(CLIP3D[t.n])}" role="button" aria-label="Voir le boxeur néon : ${esc(t.n)}"></div>` : ""}${t.img ? techImg(t) : ""}<h3>${esc(t.n)}</h3><div class="note">${esc(t.d.slice(0, 4).join(" · "))}${t.d.length > 4 ? " …" : ""} · niveau ${"●".repeat(t.niv)}${"○".repeat(3 - t.niv)}</div>
     <div class="k">Étapes</div><ol>${t.etapes.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
     <div class="k">Erreurs fréquentes</div><ul>${t.erreurs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <div class="k">Image à garder en tête</div><p class="small">« ${esc(t.consigne)} »</p>
