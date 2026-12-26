@@ -701,7 +701,9 @@ const CLIP3D = {
   "Teep (coup de pied de face repoussant)": "Boxing_Guard_Right_Straight_Kick",
   "Mae-geri et gyaku-zuki (karaté)": "Boxing_Guard_Right_Straight_Kick",
   "Clinch (muay-thaï)": "Boxing_Guard_Step_Knee_Strike",
-  "Shadow boxing efficace": "Punch_Combo"
+  "Shadow boxing efficace": "Zena_shadow_boxing",
+  "Jab (direct bras avant)": "Zena_sac_directs",
+  "Crochet avant": "Zena_sac_crochets"
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-3d]"); if (!b) return; if (window.STView3D) STView3D.open(b.dataset["3d"], b.dataset.n); else alertNo3D(); });
 function alertNo3D() { const m = document.createElement("p"); m.className = "note"; m.textContent = "La 3D se charge, réessaie dans un instant."; document.getElementById("t-list").prepend(m); setTimeout(() => m.remove(), 2500); }
