@@ -79,6 +79,38 @@
     boxeur: { n: "Spécial boxeur", ex: ["shadow", "pompes", "twist", "mountain", "lateral", "burpees", "superman", "shadow"] },
     doux: { n: "Doux, sans saut", ex: ["squat", "pompes", "pont", "superman", "lateral", "chaise", "twist"] }
   };
+  // ---------- Défis Commando (pratiquants confirmés) ----------
+  const ECHAUF = [["Échauffement : jumping jacks", 60], ["Mobilité : cercles de bras, hanches, chevilles", 60], ["Shadow léger, respire", 60], ["Squats lents", 45], ["Repos, bois une gorgée", 30]];
+  const CALME = [["Retour au calme : marche sur place, respire lentement", 60], ["Étirements doux des épaules et des cuisses", 60]];
+  const COMMANDO = [
+    { id: "recrue", g: "Recrue", ic: "🪖", min: 25, tours: 5, b: [["Pompes", 40], ["Squats", 40], ["Mountain climbers", 40], ["Shadow rapide", 40], ["Repos", 40]], d: "5 tours. Pour découvrir l'intensité commando." },
+    { id: "soldat", g: "Soldat", ic: "🎖️", min: 35, tours: 6, b: [["Burpees", 45], ["Squats sautés", 45], ["Pompes", 45], ["Gainage planche", 45], ["Shadow à fond", 60], ["Repos", 30]], d: "6 tours. Cardio et force, sans pause longue." },
+    { id: "commando", g: "Commando", ic: "⚔️", min: 45, tours: 7, b: [["Burpees", 50], ["Fentes sautées", 50], ["Pompes explosives", 50], ["Mountain climbers", 50], ["Shadow intensité combat", 90], ["Repos", 30]], d: "7 tours. Pour les combattants aguerris." },
+    { id: "machine", g: "Machine de guerre", ic: "🔥", min: 55, tours: 8, b: [["Burpees", 60], ["Pompes", 60], ["Squats sautés", 60], ["Gainage planche", 60], ["Shadow intensité round de combat", 120], ["Repos", 30]], d: "8 tours. Le défi ultime des compétiteurs." }
+  ];
+  const GRADES = [[12, "🔥 Machine de guerre"], [8, "⚔️ Commando"], [4, "🎖️ Soldat"], [1, "🪖 Recrue"]];
+  const moisKey = () => new Date().toISOString().slice(0, 7);
+  const cmdCount = () => (st.cmd && st.cmd[moisKey()]) || 0;
+  function cmdBlocks(c) {
+    const b = [...ECHAUF];
+    for (let t = 1; t <= c.tours; t++) c.b.forEach(([n, sec], k) => { const last = t === c.tours && k === c.b.length - 1; if (last && /^repos/i.test(n)) return; b.push([`${n}${k === 0 ? ` (tour ${t}/${c.tours})` : ""}`, sec]); });
+    return b.concat(CALME);
+  }
+  function commandoHtml() {
+    const niv = ((A().S || {}).profil || {}).niv || "", debutant = /débutant/i.test(niv) || !niv, isch = blessIschio(), n = cmdCount();
+    const grade = (GRADES.find(g => n >= g[0]) || [0, "Aucun grade ce mois-ci"])[1];
+    const lock = debutant ? `<p class="db-err">🔒 Les défis Commando sont réservés aux pratiquants confirmés. Termine le parcours « Premiers pas » et des séances de renfo, puis passe ton niveau en « Intermédiaire » ou plus dans ton profil.</p>`
+      : isch ? `<p class="db-err">🔒 Ton profil signale une blessure à l'arrière de la cuisse : les sauts et sprints des défis Commando sont déconseillés. Demande l'accord de ton kiné ou de ton médecin, puis mets à jour ton profil.</p>` : "";
+    return `<div class="card db-hero db-cmd"><b>🎖️ Défis Commando</b>
+      <p>Les séances que donnent les coachs aux combattants aguerris : intensité militaire, guidées à la voix, avec échauffement et retour au calme. Chaque défi terminé rapporte <b>100 points</b> à ton club (1 par jour).</p>
+      <div class="db-grade"><span>Ton grade ce mois-ci</span><b>${esc(grade)}</b><span class="small mute">${n} défi${n > 1 ? "s" : ""} terminé${n > 1 ? "s" : ""} · Recrue 1 · Soldat 4 · Commando 8 · Machine de guerre 12</span></div>
+      ${lock || `<label class="row small" style="margin:8px 0"><input type="checkbox" id="db-cmdok" style="width:auto;min-height:0"${st.cmdok ? " checked" : ""}> Je suis en bonne santé, sans blessure en cours, et j'arrête immédiatement en cas de douleur, vertige ou malaise.</label>`}</div>
+      <div class="db-cmds">${COMMANDO.map(c => `<div class="db-c"><div class="db-c-h"><span class="db-ic">${c.ic}</span><span><b>${esc(c.g)}</b><span class="small mute">${c.min} min environ · ${esc(c.d)}</span></span></div>
+        <p class="small">${c.b.filter(x => !/^repos/i.test(x[0])).map(x => `${esc(x[0])} ${x[1]} s`).join(" · ")}</p>
+        <button type="button" class="${c.id === "machine" ? "btn" : ""}" data-cmd="${c.id}" ${lock ? "disabled" : ""}>▶ Lancer le défi ${esc(c.g)}</button></div>`).join("")}</div>
+      <p class="note">Bois de l'eau entre les tours. Si tu ne tiens pas le temps, ralentis sans t'arrêter : la régularité fait le combattant. Ces séances ne remplacent pas un entraîneur.</p>`;
+  }
+
   let voiceOn = true, tab = "parcours", openStep = null, niv = null, circ = "express";
 
   const blessIschio = () => /ischio|cuisse|hamstring/i.test(((A().S || {}).profil || {}).bless || "");
@@ -140,10 +172,10 @@
     const nDone = ETAPES.filter((_, i) => st.done[i]).length;
     niv = niv || defNiv();
     root.innerHTML = `
-      <div class="db-tabs"><button type="button" data-tab="parcours" class="${tab === "parcours" ? "on" : ""}">🥇 Premiers pas</button><button type="button" data-tab="renfo" class="${tab === "renfo" ? "on" : ""}">💪 Renfo musculaire</button></div>
+      <div class="db-tabs"><button type="button" data-tab="parcours" class="${tab === "parcours" ? "on" : ""}">🥇 Premiers pas</button><button type="button" data-tab="renfo" class="${tab === "renfo" ? "on" : ""}">💪 Renfo</button><button type="button" data-tab="commando" class="${tab === "commando" ? "on" : ""}">🎖️ Commando</button></div>
       <label class="row small" style="margin:6px 0 0"><input type="checkbox" id="db-voice"${voiceOn ? " checked" : ""} style="width:auto;min-height:0"> 🗣️ Voix du coach</label>
       <div id="db-player" hidden></div>
-      ${tab === "parcours" ? parcoursHtml(nDone) : renfoHtml()}`;
+      ${tab === "parcours" ? parcoursHtml(nDone) : tab === "commando" ? commandoHtml() : renfoHtml()}`;
     if (tab === "parcours" && openStep != null && window.STView3D) STView3D.attach(root);
   }
   function parcoursHtml(nDone) {
@@ -203,12 +235,17 @@
     else if (b.dataset.done != null) { st.done[+b.dataset.done] = true; persist(); openStep = Math.min(+b.dataset.done + 1, ETAPES.length - 1); render(); }
     else if (b.dataset.niv) { niv = b.dataset.niv; render(); }
     else if (b.dataset.circ) { circ = b.dataset.circ; render(); }
+    else if (b.dataset.cmd) {
+      if (!st.cmdok) { const c = $("db-cmdok"); if (c) { c.closest("label").classList.add("db-shake"); setTimeout(() => c.closest("label").classList.remove("db-shake"), 600); } return; }
+      const c = COMMANDO.find(x => x.id === b.dataset.cmd);
+      play(`Défi ${c.g}`, cmdBlocks(c), () => { st.cmd = st.cmd || {}; st.cmd[moisKey()] = cmdCount() + 1; persist(); try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "commando", n: 1 } })); } catch (e) { } setTimeout(render, 2500); });
+    }
     else if (b.id === "db-go") play(`Renfo : ${CIRCUITS[circ].n}`, renfoBlocks(), () => { st.renfo++; persist(); try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "renfo", n: 1 } })); } catch (e) { } });
     else if (b.id === "db-x") { stop(); $("db-player").hidden = true; render(); }
     else if (b.id === "db-pause" && R) { if (R.paused) { R.t0 = performance.now() - R.pel * 1000; R.paused = false; b.textContent = "Pause"; } else { R.pel = (performance.now() - R.t0) / 1000; R.paused = true; b.textContent = "Reprendre"; try { speechSynthesis.cancel(); } catch (er) { } } }
     else if (b.id === "db-skip" && R) { R.t0 = performance.now() - R.dur * 1000; R.paused = false; }
   });
-  document.addEventListener("change", e => { if (e.target.id === "db-voice") { voiceOn = e.target.checked; if (!voiceOn) try { speechSynthesis.cancel(); } catch (er) { } } });
+  document.addEventListener("change", e => { if (e.target.id === "db-cmdok") { st.cmdok = e.target.checked; persist(); } if (e.target.id === "db-voice") { voiceOn = e.target.checked; if (!voiceOn) try { speechSynthesis.cancel(); } catch (er) { } } });
   addEventListener("hashchange", () => { if (location.hash === "#debuter") render(); else stop(); });
   window.STDebut = { render, progress: () => ETAPES.filter((_, i) => st.done[i]).length + "/" + ETAPES.length };
   if (location.hash === "#debuter") render();

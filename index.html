@@ -128,7 +128,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
     <a href="#rounds"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg></span><b>Minuteur de rounds</b><span class="mute small">Les enchaînements annoncés à voix haute</span><span class="go">Ouvrir →</span></a>
     <a href="#progres"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg></span><b>Progrès et défis</b><span class="mute small">Tes records, ta courbe, le classement du club</span><span class="go">Ouvrir →</span></a>
   </div>
-  <a href="#debuter" class="tile-wide tile-debut"><span class="ti">🥇</span><span><b>Tu débutes ? Commence ici</b><span class="mute small">7 étapes guidées à la voix, le geste en 3D, des quiz, et du renfo musculaire sans matériel</span></span><span class="go">Go →</span></a>
+  <a href="#debuter" class="tile-wide tile-debut"><span class="ti">🥇</span><span><b>Tu débutes ? Commence ici</b><span class="mute small">7 étapes guidées à la voix, renfo sans matériel, et défis Commando pour les confirmés</span></span><span class="go">Go →</span></a>
   <a href="#cours" class="tile-wide"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg></span><span><b>Cours, horaires et tarifs</b><span class="mute small">Planning de la semaine, âges, cours femmes et enfants, prix et ce qui est inclus</span></span><span class="go">Voir →</span></a>
  </div>
   <style>
@@ -484,7 +484,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .st-card textarea{min-height:70px}
 </style>
 <section class="view" id="v-debuter">
-  <h2 class="chrome">Je débute</h2>
+  <h2 class="chrome">Entraînement guidé</h2>
   <div id="db-root"><p class="mute">Chargement…</p></div>
 </section>
 <style>
@@ -504,6 +504,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .db-ring{text-align:center;padding:14px 0}.db-ph{font-family:"Barlow Condensed";font-size:clamp(24px,6.5vw,34px);color:var(--glow);min-height:2.4em;display:flex;align-items:center;justify-content:center}.db-ph.rest{color:var(--ok)}
 .db-clk{font-family:"Barlow Condensed";font-size:64px;line-height:1}.db-nx{color:var(--mute);font-size:14px;margin-top:6px;min-height:1.2em}
 .db-fin{text-align:center}.db-fin b{font-size:24px}
+.db-cmd{border-color:rgba(200,160,60,.6);background:linear-gradient(160deg,#262010,#141418 70%)}.db-grade{display:flex;flex-direction:column;gap:2px;background:#101014;border:1px solid #6b5a1c;border-radius:12px;padding:10px 12px;margin:8px 0}.db-grade b{font-family:"Barlow Condensed";font-size:24px;color:#ffd27a}
+.db-cmds{display:grid;gap:10px;margin-top:12px}@media(min-width:800px){.db-cmds{grid-template-columns:1fr 1fr}}.db-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.db-c-h{display:flex;align-items:center;gap:10px}.db-c-h b{display:block;font-size:17px}.db-c button{width:100%;margin-top:6px}
+.db-shake{animation:sh .5s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .db-exos{display:grid;gap:8px}.db-ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.db-ex summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.db-ex summary::-webkit-details-marker{display:none}.db-ex summary b{display:block}.db-ex p{margin:8px 0 0}
 @media(min-width:800px){.db-exos{grid-template-columns:1fr 1fr}}
 </style>
@@ -604,8 +607,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <script src="clubs.js?v=32"></script>
 <script src="app.js?v=37"></script>
 <script src="offre.js?v=36"></script>
-<script src="debut.js?v=37"></script>
-<script src="defi.js?v=39"></script>
+<script src="debut.js?v=40"></script>
+<script src="defi.js?v=40"></script>
 <script type="module" src="pose.js?v=17"></script>
 <script type="module" src="live.js?v=38"></script>
 <script type="module" src="viewer3d.js?v=26"></script>

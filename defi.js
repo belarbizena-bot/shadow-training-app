@@ -7,7 +7,7 @@
   const LOC = () => { try { return localStorage.getItem("st_local") === "1"; } catch (e) { return true; } };
   const sb = () => window.ST_SB;
   const BONUS_OLD = ["🥊 Semaine du shadow : les rounds du minuteur comptent double", "💪 Semaine du renfo : les séances de renfo comptent double", "🎥 Semaine de la technique : les rounds en correction en direct comptent double", "📝 Semaine de la régularité : le check-in du jour compte triple"];
-  const BAREME = [["Pompe comptée par la caméra", "1 pt", "500 par jour"], ["Squat compté par la caméra", "0,5 pt", "800 par jour"], ["Round terminé au minuteur", "10 pts", "12 par jour"], ["Round en correction en direct (1 min min.)", "15 pts", "6 par jour"], ["Séance de renfo guidée", "30 pts", "2 par jour"], ["Étape du parcours débutant", "20 pts", "3 par jour"], ["Check-in du jour", "5 pts", "1 par jour"]];
+  const BAREME = [["Défi Commando terminé (confirmés)", "100 pts", "1 par jour"], ["Pompe comptée par la caméra", "1 pt", "500 par jour"], ["Squat compté par la caméra", "0,5 pt", "800 par jour"], ["Round terminé au minuteur", "10 pts", "12 par jour"], ["Round en correction en direct (1 min min.)", "15 pts", "6 par jour"], ["Séance de renfo guidée", "30 pts", "2 par jour"], ["Étape du parcours débutant", "20 pts", "3 par jour"], ["Check-in du jour", "5 pts", "1 par jour"]];
   const ERR = { pseudo_invalide: "Pseudo de 2 à 24 caractères : lettres, chiffres, espace, point, tiret.", trop_de_propositions: "Tu as déjà 2 clubs en attente de validation.", club_inconnu: "Ce club n'existe pas encore.", non_connecte: "Connecte-toi pour participer." };
   let data = null, clubs = [], editing = false;
 
@@ -21,7 +21,7 @@
 
   function podium(i) { return ["🥇", "🥈", "🥉"][i] || `${i + 1}.`; }
 
-  const CATS = [["general", "🏆 Général", "pts/membre"], ["pompes", "💪 Pompes", "pompes"], ["squats", "🦵 Squats", "squats"], ["rounds", "🥊 Rounds", "rounds"], ["renfo", "🔥 Renfo", "séances"], ["cours", "📅 Présences", "cours"]];
+  const CATS = [["general", "🏆 Général", "pts/membre"], ["pompes", "💪 Pompes", "pompes"], ["squats", "🦵 Squats", "squats"], ["rounds", "🥊 Rounds", "rounds"], ["renfo", "🔥 Renfo", "séances"], ["cours", "📅 Présences", "cours"], ["commando", "🎖️ Commando", "défis"]];
   let cat = "general";
   const moisNom = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
   function list(rows, unit, mine) {
@@ -53,7 +53,7 @@
     root.innerHTML = `<div class="card dc"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏆 Défi inter-clubs du mois</h3><button type="button" class="small" id="dc-edit">Modifier</button></div>
       <p class="small mute">${esc(moisNom(cur.debut))} · résultats le 1er ${esc(new Date(data.fin + "T12:00:00").toLocaleDateString("fr-FR", { month: "long" }))} (dans ${jours} jour${jours > 1 ? "s" : ""})</p>
       ${champions(data.precedent)}
-      <div class="dc-me"><div><b>${esc(me.pseudo)}</b><span class="small mute">${me.club ? esc(me.club) : data.club_attente ? esc(data.club_attente) + " (en attente de validation)" : "Sans club"}</span><span class="small">💪 ${esc(me.pompes)} · 🦵 ${esc(me.squats)} · 🥊 ${esc(me.rounds)} rounds · 🔥 ${esc(me.renfo)} renfo · 📅 ${esc(me.cours || 0)} cours</span></div><div class="dc-pts">${esc(me.pts)}<span> pts</span></div></div>
+      <div class="dc-me"><div><b>${esc(me.pseudo)}</b><span class="small mute">${me.club ? esc(me.club) : data.club_attente ? esc(data.club_attente) + " (en attente de validation)" : "Sans club"}</span><span class="small">💪 ${esc(me.pompes)} · 🦵 ${esc(me.squats)} · 🥊 ${esc(me.rounds)} rounds · 🔥 ${esc(me.renfo)} renfo · 📅 ${esc(me.cours || 0)} cours · 🎖️ ${esc(me.commando || 0)} commando</span></div><div class="dc-pts">${esc(me.pts)}<span> pts</span></div></div>
       ${rank >= 0 ? `<p class="small">Ton club est <b>${rank + 1}${rank ? "e" : "er"}</b> au classement général. Chaque série compte !</p>` : ""}
       <div class="dc-tabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}" class="small${k === cat ? " on" : ""}">${t}</button>`).join("")}</div>
       ${list(cur[cat], C[2], me.club)}
