@@ -111,14 +111,30 @@
     if (!connecte) { el.innerHTML = head + `<p class="mute small">${LOC() ? "Tu es en mode essai sans compte : appuie sur Déconnexion en haut, puis connecte-toi avec ton e-mail pour payer en ligne." : "Connecte-toi avec ton e-mail pour t'abonner en ligne et retrouver tes factures."}</p>`; return; }
     el.innerHTML = head + `<p class="mute small">Chargement…</p>`;
     let st; try { st = await payCall({}); } catch (e) { el.innerHTML = head + `<p class="mute small">Paiement en ligne indisponible pour le moment. ${esc(C.infos.paiement || "")}</p>`; return; }
+    if (q === "ok" && !(st && st.abonnement) && (pay.n = (pay.n || 0) + 1) <= 5) setTimeout(pay, 3000);
     if (st && st.not_configured) { el.innerHTML = head + `<p class="mute small">Le paiement en ligne n'est pas encore activé par le club. ${esc(C.infos.paiement || "")}</p>`; return; }
     const ab = st && st.abonnement, actif = ab && ["active", "trialing", "past_due"].includes(ab.status);
+    badge(actif ? ab : null);
     el.innerHTML = head + (actif
       ? `<p>✅ Abonnement <b>${esc(ab.plan || "")}</b> ${ab.status === "past_due" ? `<span class="of-warn">paiement en retard</span>` : "actif"}${ab.fin ? ` · prochain renouvellement le ${esc(new Date(ab.fin).toLocaleDateString("fr-FR"))}` : ""}.</p><button type="button" class="btn small" id="of-portal">Mes factures et mon abonnement</button>`
       : `<p class="mute small">Paiement sécurisé par Stripe (carte bancaire). Facture envoyée par e-mail à chaque paiement. Résiliation en ligne à tout moment selon la formule choisie.</p>
         <div class="row">${PLANS.map(([k, n]) => { const t = C.tarifs.find(x => x.n.toLowerCase() === n.toLowerCase()); return `<button type="button" class="small${k === "mensuel" ? " btn" : ""}" data-pay="${k}">${esc(n)}${t ? ` · ${esc(t.p)} €` : ""}</button>`; }).join(" ")}</div>
         ${ab && ab.status === "canceled" ? `<p class="small"><button type="button" class="small" id="of-portal">Mes anciennes factures</button></p>` : ""}`) + `<p class="mute small" id="of-pmsg"></p>`;
   }
+  // Formule active affichée à gauche du logo
+  function badge(ab) {
+    const brand = document.querySelector("header .brand"); if (!brand) return;
+    let el = $("st-plan");
+    if (!ab) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("span"); el.id = "st-plan"; el.className = "plan-badge"; brand.parentNode.insertBefore(el, brand); }
+    el.textContent = (ab.plan === "annuel" ? "Annuel" : "Mensuel") + (ab.status === "past_due" ? " ⚠" : "");
+    el.title = "Ton abonnement en ligne";
+  }
+  async function badgeInit() {
+    try { if (LOC() || !window.ST_SB) return; const { data: ss } = await window.ST_SB.auth.getSession(); if (!ss || !ss.session) { badge(null); return; }
+      const st = await payCall({}); const ab = st && st.abonnement; badge(ab && ["active", "trialing", "past_due"].includes(ab.status) ? ab : null); } catch (e) { }
+  }
+  setTimeout(badgeInit, 1500);
   document.addEventListener("click", async e => {
     const b = e.target.closest("#of-pay button"); if (!b) return;
     const m = $("of-pmsg"); b.disabled = true; if (m) m.textContent = "Ouverture de la page de paiement sécurisée…";
@@ -238,7 +254,7 @@
   }
 
   addEventListener("hashchange", () => { if (location.hash === "#cours") load().then(render); });
-  try { if (window.ST_SB) window.ST_SB.auth.onAuthStateChange(() => { if (location.hash === "#cours") setTimeout(pay, 300); }); } catch (e) { }
+  try { if (window.ST_SB) window.ST_SB.auth.onAuthStateChange(() => { setTimeout(location.hash === "#cours" ? pay : badgeInit, 300); }); } catch (e) { }
   window.STOffre = { load, render, resume, intent, chatCard };
   load().then(() => { if (location.hash === "#cours") render(); });
 })();
