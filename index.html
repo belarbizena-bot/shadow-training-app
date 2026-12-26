@@ -128,6 +128,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
     <a href="#rounds"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg></span><b>Minuteur de rounds</b><span class="mute small">Les enchaînements annoncés à voix haute</span><span class="go">Ouvrir →</span></a>
     <a href="#progres"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg></span><b>Progrès et défis</b><span class="mute small">Tes records, ta courbe, le classement du club</span><span class="go">Ouvrir →</span></a>
   </div>
+  <a href="#debuter" class="tile-wide tile-debut"><span class="ti">🥇</span><span><b>Tu débutes ? Commence ici</b><span class="mute small">7 étapes guidées à la voix, le geste en 3D, des quiz, et du renfo musculaire sans matériel</span></span><span class="go">Go →</span></a>
   <a href="#cours" class="tile-wide"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg></span><span><b>Cours, horaires et tarifs</b><span class="mute small">Planning de la semaine, âges, cours femmes et enfants, prix et ce qui est inclus</span></span><span class="go">Voir →</span></a>
  </div>
   <style>
@@ -479,6 +480,30 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .st-card .kv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .st-card textarea{min-height:70px}
 </style>
+<section class="view" id="v-debuter">
+  <h2 class="chrome">Je débute</h2>
+  <div id="db-root"><p class="mute">Chargement…</p></div>
+</section>
+<style>
+.tile-debut{border-color:rgba(60,200,120,.55);background:linear-gradient(160deg,#10261a,#141418 70%)}.tile-debut .ti{font-size:22px;background:rgba(40,180,100,.15);border-color:rgba(60,200,120,.4)}
+.db-tabs{display:flex;gap:8px;margin:10px 0 4px}.db-tabs button{flex:1}.db-tabs button.on,.db-chips button.on{border-color:var(--red);background:rgba(224,22,27,.18);color:#fff}
+.db-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.db-hero{margin-top:10px}.db-hero>b{font-family:"Barlow Condensed";font-size:22px}
+.db-bar{height:8px;background:#24242c;border-radius:99px;overflow:hidden;margin-top:10px}.db-bar.big{height:12px}.db-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e0161b,#ff7a45);border-radius:99px;transition:width .3s}
+.db-steps{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.db-st{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.db-st.done{border-color:rgba(60,200,120,.45)}.db-st.open{border-color:rgba(255,90,60,.6)}
+.db-sh{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:12px 14px;color:inherit;font:inherit;cursor:pointer;min-height:0}.db-sh:disabled{opacity:.55;cursor:default}
+.db-sh b{display:block;font-size:16px}.db-ic{font-size:26px;width:38px;text-align:center;flex:none}
+.db-body{padding:0 14px 14px}.db-body ol{padding-left:20px;margin:4px 0 8px}.db-body li{margin:3px 0}
+.db-err{background:#2a1a10;border-left:3px solid #ff9b50;padding:7px 10px;border-radius:8px;font-size:14px}
+.db-quiz{background:#141418;border-radius:12px;padding:10px;margin:10px 0;display:grid;gap:6px}.db-quiz button{text-align:left}.db-quiz button.ok{border-color:#2fa860;background:rgba(47,168,96,.2)}.db-quiz button.ko{border-color:#c0392b;background:rgba(192,57,43,.2)}
+.db-pl{background:#101014;border:1px solid rgba(255,90,60,.6);border-radius:18px;padding:14px;margin:12px 0}.db-pl-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.db-ring{text-align:center;padding:14px 0}.db-ph{font-family:"Barlow Condensed";font-size:clamp(24px,6.5vw,34px);color:var(--glow);min-height:2.4em;display:flex;align-items:center;justify-content:center}.db-ph.rest{color:var(--ok)}
+.db-clk{font-family:"Barlow Condensed";font-size:64px;line-height:1}.db-nx{color:var(--mute);font-size:14px;margin-top:6px;min-height:1.2em}
+.db-fin{text-align:center}.db-fin b{font-size:24px}
+.db-exos{display:grid;gap:8px}.db-ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.db-ex summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.db-ex summary::-webkit-details-marker{display:none}.db-ex summary b{display:block}.db-ex p{margin:8px 0 0}
+@media(min-width:800px){.db-exos{grid-template-columns:1fr 1fr}}
+</style>
 <section class="view" id="v-cours">
   <h2 class="chrome">Cours et tarifs</h2>
   <div id="of-root"><p class="mute">Chargement…</p></div>
@@ -561,8 +586,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <script src="legal.js?v=34"></script>
 <script src="anim.js?v=17"></script>
 <script src="clubs.js?v=32"></script>
-<script src="app.js?v=35"></script>
-<script src="offre.js?v=35"></script>
+<script src="app.js?v=36"></script>
+<script src="offre.js?v=36"></script>
+<script src="debut.js?v=36"></script>
 <script type="module" src="pose.js?v=17"></script>
 <script type="module" src="live.js?v=30"></script>
 <script type="module" src="viewer3d.js?v=26"></script>

@@ -35,7 +35,7 @@ const VIEWS = [
   ["progres", "Progrès", "M3 20h18M6 16l4-5 3 3 5-7"],
   ["techniques", "Techniques", "M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"]
 ];
-const ALLVIEWS = [...VIEWS.map(v => v[0]), "club", "legal", "analyse", "cours"];
+const ALLVIEWS = [...VIEWS.map(v => v[0]), "club", "legal", "analyse", "cours", "debuter"];
 $("tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join("") + `<a href="#cours" data-k="cours">Cours</a>`;
 $("bnav").innerHTML = VIEWS.map(([k, t, p]) => `<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${t}</a>`).join("");
 function show(k) {
@@ -47,6 +47,7 @@ function show(k) {
   window.scrollTo(0, 0);
   if (k === "progres") drawChart();
   if (k === "video") warmPose();
+  if (k === "debuter" && window.STDebut) STDebut.render();
   if (k === "cours" && window.STOffre) STOffre.load().then(STOffre.render);
 }
 addEventListener("hashchange", () => show(location.hash.slice(1)));
@@ -182,6 +183,7 @@ async function send() {
   const q = $("c-in").value.trim();
   if (!q || busy) return;
   if (window.STClubs && STClubs.intent(q)) return askClubs(q);
+  if (/(je d[ée]bute|jamais (fait|pratiqu|box)|par quoi commencer|grand d[ée]butant|premi[eè]re fois)/i.test(q)) { S.chat.push({ role: "user", content: q }, { role: "assistant", content: "Parcours débutant proposé.", html: `<div class="clubs"><p><b>Bienvenue ! 🥊</b> Pour bien démarrer, suis le parcours « Je débute » : 7 étapes de 10 minutes, avec le geste en 3D, un quiz et un exercice guidé à la voix (la garde, les déplacements, le jab, le direct, le crochet, la défense, puis ton premier shadow).</p><p>Tu y trouveras aussi des séances de <b>renfo musculaire sans matériel</b> adaptées à ton niveau.</p><p><a class="btn small" href="#debuter" style="text-decoration:none">Commencer le parcours</a></p><p class="small mute">Tu peux ensuite me poser toutes tes questions ici.</p></div>` }); $("c-in").value = ""; renderChat(); return; }
   if (window.STOffre && STOffre.intent(q) && !/\b(technique|exercice|programme|corrige|comment (faire|bien))\b/i.test(q)) { S.chat.push({ role: "user", content: q }, { role: "assistant", content: STOffre.resume(), html: STOffre.chatCard() }); $("c-in").value = ""; renderChat(); return; }
   if (!sample) { S.chat.push({ role: "user", content: q }, { role: "assistant", content: "Le coach IA n'est pas disponible pour le moment. Vérifie ta connexion puis réessaie." }); $("c-in").value = ""; renderChat(); return; }
   busy = true; $("c-send").disabled = true;
