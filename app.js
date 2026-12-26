@@ -688,9 +688,11 @@ $("lg-ment").innerHTML = dl(L.mentions); $("lg-cgu").innerHTML = dl(L.cgu); $("l
 $("lg-ver").textContent = `Version ${L.version}, mise à jour le ${L.maj}.`; $("ft-ver").textContent = L.version; $("cs-ver").textContent = L.version;
 
 // ---------- Consentements au premier lancement ----------
-function csCheck() { const age = $("cs-age").value; $("cs-parentw").hidden = age !== "-15"; $("cs-ok").disabled = !($("cs-cgu").checked && $("cs-med").checked && age && (age === "15+" || $("cs-parent").checked)); }
+function csMissing() { const age = $("cs-age").value; if (!$("cs-cgu").checked) return "Coche la première case (conditions d'utilisation)."; if (!$("cs-med").checked) return "Coche la deuxième case (conseils généraux, pas un médecin)."; if (!age) return "Choisis ton âge dans la liste « Ton âge »."; if (age === "-15" && !$("cs-parent").checked) return "Il faut l'accord d'un parent pour les moins de 15 ans."; return ""; }
+function csCheck() { $("cs-parentw").hidden = $("cs-age").value !== "-15"; $("cs-ok").disabled = false; const m = $("cs-miss"); if (m) m.textContent = ""; }
 ["cs-cgu", "cs-med", "cs-age", "cs-parent"].forEach(i => $(i).addEventListener("change", csCheck));
 $("cs-ok").onclick = async () => {
+  const miss = csMissing(); if (miss) { let m = $("cs-miss"); if (!m) { $("cs-ok").insertAdjacentHTML("beforebegin", `<p id="cs-miss" style="color:#ff9b80;font-weight:600;margin:6px 0"></p>`); m = $("cs-miss"); } m.textContent = miss; return; }
   S.consent = { v: L.version, ts: Date.now(), age: $("cs-age").value, parent: $("cs-parent").checked, sante: $("cs-sante").checked };
   await save("consent", S.consent); $("cs").hidden = true; healthUI();
 };
@@ -737,7 +739,7 @@ async function boot() {
   [db, user, sample, tts, assets] = await Promise.all(["db", "user", "sample", "tts", "assets"].map(use));
   if (user) { try { uid = await user.id(); } catch (e) { } try { canEdit = !!(await user.canEdit()); } catch (e) { } }
   await loadAll(); fillSelects(); renderPMat(); renderPlan(); renderLogs(); stats(); renderHist(); renderDossier(); $("sh-on").checked = S.share;
-  healthUI(); if (needConsent()) $("cs").hidden = false;
+  healthUI(); if (needConsent()) { $("cs").hidden = false; csCheck(); }
   if (canEdit) { $("tabs").insertAdjacentHTML("beforeend", `<a href="#club" data-k="club">Espace coach</a>`); document.querySelector(".tiles").insertAdjacentHTML("beforeend", `<a href="#club" style="grid-column:1/-1;border-color:#5a2a22"><b>Espace coach</b><span class="mute small">Suis tes élèves, leurs alertes et envoie tes retours</span></a>`); if (location.hash === "#club") show("club"); }
   if (sample) { try { const l = await sample.limits(); if (l && l.webSearch) $("c-webwrap").hidden = false; } catch (e) { } }
   $("d-admin").hidden = !(canEdit && db); $("t-up").hidden = !(canEdit && assets && db); renderVideos();
