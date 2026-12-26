@@ -220,7 +220,7 @@
     const nDone = ETAPES.filter((_, i) => st.done[i]).length;
     niv = niv || defNiv();
     root.innerHTML = `
-      <div class="db-tabs"><button type="button" data-tab="parcours" class="${tab === "parcours" ? "on" : ""}">🥇 Premiers pas</button><button type="button" data-tab="renfo" class="${tab === "renfo" ? "on" : ""}">💪 Renfo</button><button type="button" data-tab="commando" class="${tab === "commando" ? "on" : ""}">🎖️ Commando</button></div>
+      <div class="db-tabs"><button type="button" data-tab="parcours" class="${tab === "parcours" ? "on" : ""}">🥇 Débuter</button><button type="button" data-tab="renfo" class="${tab === "renfo" ? "on" : ""}">💪 Renfo</button><button type="button" data-tab="commando" class="${tab === "commando" ? "on" : ""}">🎖️ Commando</button></div>
       <label class="row small" style="margin:6px 0 0"><input type="checkbox" id="db-voice"${voiceOn ? " checked" : ""} style="width:auto;min-height:0"> 🗣️ Voix du coach</label>
       <div id="db-player" hidden></div>
       ${tab === "parcours" ? parcoursHtml(nDone) : tab === "commando" ? commandoHtml() : renfoHtml()}`;

@@ -50,7 +50,7 @@ function play(spec) {
   if (current && current !== act) act.crossFadeFrom(current, 0.25, false);
   act.play(); current = act;
 }
-function loop() { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, clock.getDelta()); if (mixer) mixer.update(dt); controls.update(); renderer.render(scene, camera); }
+function loop() { if (activeBox && !activeBox.isConnected) { stop(); return; } raf = requestAnimationFrame(loop); const dt = Math.min(0.05, clock.getDelta()); if (mixer) mixer.update(dt); controls.update(); renderer.render(scene, camera); }
 
 // Fiche au repos : affiche + bouton
 function poster(box) {

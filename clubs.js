@@ -10,7 +10,7 @@
     "Sambo": ["sambo"], "Kung-fu / sanda": ["kung_fu", "wushu", "sanda"], "Krav-maga": ["krav_maga"], "Self-défense": ["self_defense", "krav_maga"]
   };
   const ALL = "boxing|kickboxing|k1|muay_thai|thai_boxing|mixed_martial_arts|mma|savate|french_boxing|karate|taekwondo|judo|jiu-jitsu|brazilian_jiu-jitsu|bjj|wrestling|grappling|sambo|kung_fu|wushu|sanda|krav_maga|self_defense|martial_arts|aikido|kendo|capoeira";
-  const FR = { boxing: "Boxe", kickboxing: "Kick-boxing", k1: "K1", muay_thai: "Muay-thaï", thai_boxing: "Muay-thaï", mixed_martial_arts: "MMA", mma: "MMA", savate: "Savate", french_boxing: "Savate", karate: "Karaté", taekwondo: "Taekwondo", judo: "Judo", "jiu-jitsu": "Jiu-jitsu", "brazilian_jiu-jitsu": "JJB", bjj: "JJB", wrestling: "Lutte", grappling: "Grappling", sambo: "Sambo", kung_fu: "Kung-fu", wushu: "Wushu", sanda: "Sanda", krav_maga: "Krav-maga", self_defense: "Self-défense", martial_arts: "Arts martiaux", aikido: "Aïkido", kendo: "Kendo", capoeira: "Capoeira" };
+  const FR = { boxing: "Boxe", kickboxing: "Kick-boxing", k1: "K1", muay_thai: "Muay-thaï", thai_boxing: "Muay-thaï", mixed_martial_arts: "MMA", mma: "MMA", savate: "Savate", french_boxing: "Savate", karate: "Karaté", taekwondo: "Taekwondo", judo: "Judo", "jiu-jitsu": "Jiu-jitsu", "brazilian_jiu-jitsu": "JJB", bjj: "JJB", wrestling: "Lutte", grappling: "Grappling", sambo: "Sambo", kung_fu: "Kung-fu", wushu: "Wushu", mixed_martial_art: "MMA", krag_maga: "Krav-maga", kravmaga: "Krav-maga", kick_boxing: "Kick-boxing", thaiboxing: "Muay-thaï", sanda: "Sanda", krav_maga: "Krav-maga", self_defense: "Self-défense", martial_arts: "Arts martiaux", aikido: "Aïkido", kendo: "Kendo", capoeira: "Capoeira" };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const km = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
   const round2 = x => Math.round(x * 100) / 100;
@@ -51,7 +51,7 @@
       const tel = (t.phone || t["contact:phone"] || "").replace(/[^\d+ ]/g, "").trim();
       out.push({ name, sp, addr, web, tel, lat: la, lon: lo, d: km(lat, lon, la, lo), match: sp.some(s => mine.includes(s)) });
     }
-    return out.sort((a, b) => (b.match - a.match) || (a.d - b.d)).slice(0, 10);
+    return out.sort((a, b) => (a.d - (a.match ? 8 : 0)) - (b.d - (b.match ? 8 : 0))).slice(0, 10);
   }
 
   function gmaps(c, where) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.name + " " + (c.addr || where || "")); }
@@ -66,7 +66,7 @@
       <li>Compare le tarif annuel, l'engagement et les horaires avec ton emploi du temps.</li></ul>
       <b>3 questions à poser :</b> « Combien de débutants par cours ? », « Quand commence le sparring ? », « Quel équipement acheter au début ? »</div>`;
     const items = list.map(c => `<li class="cl-it"><div class="cl-h"><b>${esc(c.name)}</b><span class="cl-d">${c.d < 1 ? "< 1" : c.d.toFixed(c.d < 10 ? 1 : 0)} km</span></div>
-      <div class="cl-m">${c.sp.length ? esc(c.sp.map(s => FR[s] || s).filter((v, i, a) => a.indexOf(v) === i).join(" · ")) : "Sports de combat"}${c.addr ? " — " + esc(c.addr) : ""}</div>
+      <div class="cl-m">${(() => { const t = c.sp.map(s => FR[s.replace(/s$/, "")] || FR[s]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i); return esc(t.length ? t.join(" · ") : "Sports de combat"); })()}${c.addr ? " — " + esc(c.addr) : ""}</div>
       <div class="cl-a"><a href="${esc(gmaps(c, where))}" target="_blank" rel="noopener">⭐ Avis et notes</a><a href="${esc(route(c))}" target="_blank" rel="noopener">🧭 Itinéraire</a>${c.web ? `<a href="${esc(c.web)}" target="_blank" rel="noopener nofollow">🌐 Site</a>` : ""}${c.tel ? `<a href="tel:${esc(c.tel.replace(/\s/g, ""))}">📞 Appeler</a>` : ""}</div></li>`).join("");
     const g = notes && notes.length ? `<div class="cl-g"><b>Les mieux notés sur Google</b><ul>${notes.filter(p => p.rating).sort((a, b) => (b.rating * Math.log10(b.count + 1)) - (a.rating * Math.log10(a.count + 1))).slice(0, 5).map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a> · ★ ${esc(p.rating.toFixed(1))} <span class="mute">(${esc(p.count)} avis)</span></li>`).join("")}</ul><div class="cl-src">Notes : Google Maps</div></div>` : "";
     const head = list.length ? `<p><b>${list.length} club${list.length > 1 ? "s" : ""} autour de ${esc(where)}</b>${disc ? ` (${esc(disc)} en premier)` : ""}. Touche « Avis et notes » pour voir les étoiles et les commentaires sur Google Maps.</p>`
