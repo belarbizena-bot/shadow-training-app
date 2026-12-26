@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("gate-send").disabled = true;
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
     $("gate-send").disabled = false;
-    if (error) $("gate-msg").textContent = "Envoi impossible pour le moment. Réessaie dans quelques minutes.";
+    if (error) $("gate-msg").textContent = error.status === 429 ? "Trop d'e-mails envoyés pour l'instant (limite du service gratuit). Réessaie dans 1 heure, et utilise le dernier e-mail reçu." : "Envoi impossible pour le moment. Réessaie dans quelques minutes.";
     else showGate("sent");
   };
   $("gate-again").onclick = () => showGate("mail");
