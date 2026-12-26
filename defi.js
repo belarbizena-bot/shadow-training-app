@@ -6,8 +6,8 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const LOC = () => { try { return localStorage.getItem("st_local") === "1"; } catch (e) { return true; } };
   const sb = () => window.ST_SB;
-  const BONUS = ["🥊 Semaine du shadow : les rounds du minuteur comptent double", "💪 Semaine du renfo : les séances de renfo comptent double", "🎥 Semaine de la technique : les rounds en correction en direct comptent double", "📝 Semaine de la régularité : le check-in du jour compte triple"];
-  const BAREME = [["Round terminé au minuteur", 10, "12 par jour"], ["Round en correction en direct (1 min min.)", 15, "6 par jour"], ["Séance de renfo guidée", 30, "2 par jour"], ["Étape du parcours débutant", 20, "3 par jour"], ["Check-in du jour", 5, "1 par jour"]];
+  const BONUS_OLD = ["🥊 Semaine du shadow : les rounds du minuteur comptent double", "💪 Semaine du renfo : les séances de renfo comptent double", "🎥 Semaine de la technique : les rounds en correction en direct comptent double", "📝 Semaine de la régularité : le check-in du jour compte triple"];
+  const BAREME = [["Pompe comptée par la caméra", "1 pt", "500 par jour"], ["Squat compté par la caméra", "0,5 pt", "800 par jour"], ["Round terminé au minuteur", "10 pts", "12 par jour"], ["Round en correction en direct (1 min min.)", "15 pts", "6 par jour"], ["Séance de renfo guidée", "30 pts", "2 par jour"], ["Étape du parcours débutant", "20 pts", "3 par jour"], ["Check-in du jour", "5 pts", "1 par jour"]];
   const ERR = { pseudo_invalide: "Pseudo de 2 à 24 caractères : lettres, chiffres, espace, point, tiret.", trop_de_propositions: "Tu as déjà 2 clubs en attente de validation.", club_inconnu: "Ce club n'existe pas encore.", non_connecte: "Connecte-toi pour participer." };
   let data = null, clubs = [], editing = false;
 
@@ -21,31 +21,48 @@
 
   function podium(i) { return ["🥇", "🥈", "🥉"][i] || `${i + 1}.`; }
 
+  const CATS = [["general", "🏆 Général", "pts/membre"], ["pompes", "💪 Pompes", "pompes"], ["squats", "🦵 Squats", "squats"], ["rounds", "🥊 Rounds", "rounds"], ["renfo", "🔥 Renfo", "séances"]];
+  let cat = "general";
+  const moisNom = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  function list(rows, unit, mine) {
+    if (!rows || !rows.length) return `<p class="mute">Personne encore ce mois-ci : sois le premier !</p>`;
+    return `<ol class="dc-list">${rows.map((c, i) => `<li class="${c.nom === mine ? "mine" : ""}"><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${esc(c.nom)}</b><span class="small mute">${esc(c.ville || "")}${c.actifs != null ? ` · ${esc(c.actifs)} actif${c.actifs > 1 ? "s" : ""} · ${esc(c.total)} pts` : ""}</span></span><span class="dc-v">${esc(c.v ?? c.moyenne)}<small> ${unit}</small></span></li>`).join("")}</ol>`;
+  }
+  function champions(p) {
+    if (!p) return "";
+    const w = CATS.map(([k, t, u]) => { const r = (p[k] || [])[0]; return r ? `<li>${t} : <b>${esc(r.nom)}</b> <span class="mute">(${esc(r.v ?? r.moyenne)} ${u})</span></li>` : ""; }).join("");
+    const j = (p.joueurs || [])[0];
+    if (!w && !j) return "";
+    return `<div class="dc-champ"><b>🏅 Résultats de ${esc(moisNom(p.debut))}</b><ul>${w}${j ? `<li>⭐ Meilleur combattant : <b>${esc(j.pseudo)}</b> <span class="mute">(${esc(j.club || "sans club")}, ${esc(j.pts)} pts)</span></li>` : ""}</ul></div>`;
+  }
+
   async function render() {
     const root = $("dc-root"); if (!root) return;
     const ok = await loggedIn();
     if (!ok) {
-      root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs</h3><p>Chaque semaine, les clubs s'affrontent : chaque round, séance de renfo ou étape du parcours rapporte des points à ton club.</p>
+      root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs du mois</h3><p>Chaque mois, les clubs s'affrontent : le plus de pompes, de squats, de rounds, de séances de renfo… Résultats le 1er de chaque mois.</p>
         ${demoTable()}<p class="note">Exemple. Crée ton compte pour défendre les couleurs de ton club.</p></div>`; return;
     }
     if (!data) await load();
-    const me = data && data.moi;
-    if (!me || editing) { root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs</h3>${formHtml(me)}</div>`; return; }
-    const b = BONUS[data.bonus] || "";
-    const myClubRank = (data.clubs || []).findIndex(c => c.nom === me.club);
-    root.innerHTML = `<div class="card dc"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏆 Défi inter-clubs</h3><button type="button" class="small" id="dc-edit">Modifier</button></div>
-      <p class="small mute">Semaine du ${new Date(data.semaine).toLocaleDateString("fr-FR")} · fin dimanche minuit</p>
-      <div class="dc-bonus">${esc(b)}</div>
-      <div class="dc-me"><div><b>${esc(me.pseudo)}</b><span class="small mute">${me.club ? esc(me.club) + (me.club_valide ? "" : " (en attente de validation)") : "Sans club"}</span></div><div class="dc-pts">${esc(me.pts)}<span> pts</span></div></div>
-      ${myClubRank >= 0 ? `<p class="small">Ton club est <b>${myClubRank + 1}${myClubRank ? "e" : "er"}</b> cette semaine. Chaque séance compte !</p>` : ""}
-      <h4>Classement des clubs</h4>
-      ${(data.clubs || []).length ? `<ol class="dc-list">${data.clubs.map((c, i) => `<li class="${c.nom === me.club ? "mine" : ""}"><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${esc(c.nom)}</b><span class="small mute">${esc(c.ville || "")} · ${esc(c.actifs)} actif${c.actifs > 1 ? "s" : ""} · ${esc(c.total)} pts au total</span></span><span class="dc-v">${esc(c.moyenne)}<small> pts/membre</small></span></li>`).join("")}</ol>` : `<p class="mute">Aucun point cette semaine : sois le premier !</p>`}
-      <p class="note">Les clubs sont classés par moyenne de points par membre actif : un petit club peut battre un grand.</p>
-      <h4>Top combattants</h4>
-      ${(data.joueurs || []).length ? `<ol class="dc-list">${data.joueurs.map((j, i) => `<li class="${j.pseudo === me.pseudo ? "mine" : ""}"><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${esc(j.pseudo)}</b><span class="small mute">${esc(j.club || "Sans club")}</span></span><span class="dc-v">${esc(j.pts)}<small> pts</small></span></li>`).join("")}</ol>` : `<p class="mute">Personne encore cette semaine.</p>`}
-      <details class="dc-bar"><summary>Comment gagner des points ?</summary><ul>${BAREME.map(x => `<li>${esc(x[0])} : <b>${x[1]} pts</b> <span class="mute">(${esc(x[2])} maximum)</span></li>`).join("")}</ul><p class="small">Seules les activités faites dans l'appli comptent, avec un maximum par jour : pas de triche possible en gonflant les chiffres.</p></details>
+    if (!data) { root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs</h3><p class="mute">Classement indisponible pour le moment.</p></div>`; return; }
+    const cur = data.courant || {}, me = cur.moi;
+    if (!data.inscrit || editing) { root.innerHTML = `<div class="card dc"><h3>🏆 Défi inter-clubs du mois</h3>${champions(data.precedent)}${formHtml(me)}</div>`; return; }
+    const jours = Math.max(0, Math.ceil((new Date(data.fin + "T00:00:00") - new Date()) / 86400000));
+    const C = CATS.find(c => c[0] === cat);
+    const rank = (cur.general || []).findIndex(c => c.nom === me.club);
+    root.innerHTML = `<div class="card dc"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏆 Défi inter-clubs du mois</h3><button type="button" class="small" id="dc-edit">Modifier</button></div>
+      <p class="small mute">${esc(moisNom(cur.debut))} · résultats le 1er ${esc(new Date(data.fin + "T12:00:00").toLocaleDateString("fr-FR", { month: "long" }))} (dans ${jours} jour${jours > 1 ? "s" : ""})</p>
+      ${champions(data.precedent)}
+      <div class="dc-me"><div><b>${esc(me.pseudo)}</b><span class="small mute">${me.club ? esc(me.club) : data.club_attente ? esc(data.club_attente) + " (en attente de validation)" : "Sans club"}</span><span class="small">💪 ${esc(me.pompes)} · 🦵 ${esc(me.squats)} · 🥊 ${esc(me.rounds)} rounds · 🔥 ${esc(me.renfo)} renfo</span></div><div class="dc-pts">${esc(me.pts)}<span> pts</span></div></div>
+      ${rank >= 0 ? `<p class="small">Ton club est <b>${rank + 1}${rank ? "e" : "er"}</b> au classement général. Chaque série compte !</p>` : ""}
+      <div class="dc-tabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}" class="small${k === cat ? " on" : ""}">${t}</button>`).join("")}</div>
+      ${list(cur[cat], C[2], me.club)}
+      ${cat === "general" ? `<p class="note">Général : moyenne de points par membre actif, pour qu'un petit club puisse battre un grand. Les autres catégories comptent le total du club.</p>` : cat === "pompes" || cat === "squats" ? `<p class="note">Seules les répétitions comptées par la caméra (Vidéo → Correction en direct → Compteur de ${cat}) sont prises en compte.</p>` : ""}
+      <h4>Top combattants du mois</h4>
+      ${(cur.joueurs || []).length ? `<ol class="dc-list">${cur.joueurs.map((j, i) => `<li class="${j.pseudo === me.pseudo ? "mine" : ""}"><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${esc(j.pseudo)}</b><span class="small mute">${esc(j.club || "Sans club")} · 💪 ${esc(j.pompes)} · 🦵 ${esc(j.squats)}</span></span><span class="dc-v">${esc(j.pts)}<small> pts</small></span></li>`).join("")}</ol>` : `<p class="mute">Personne encore ce mois-ci.</p>`}
+      <details class="dc-bar"><summary>Comment gagner des points ?</summary><ul>${BAREME.map(x => `<li>${esc(x[0])} : <b>${x[1]}</b> <span class="mute">(${esc(x[2])} maximum)</span></li>`).join("")}</ul><p class="small">Seules les activités faites dans l'appli comptent, avec un maximum par jour vérifié par le serveur : impossible de gonfler les chiffres.</p></details>
       ${adminHtml()}
-      <div class="row" style="margin-top:10px"><a class="btn small" href="#rounds" style="text-decoration:none">Lancer des rounds</a><a class="small" href="#debuter" style="padding:8px 12px">Séance de renfo</a></div></div>`;
+      <div class="row" style="margin-top:10px"><a class="btn small" href="#analyse" style="text-decoration:none;padding:9px 14px;border-radius:12px">Compter mes pompes</a><a class="small" href="#rounds" style="padding:8px 12px">Lancer des rounds</a></div></div>`;
   }
 
   function adminHtml() {
@@ -64,8 +81,8 @@
   }
 
   function demoTable() {
-    const ex = [["Shadow Training Club", "Pélissanne", 410], ["Club exemple A", "Salon-de-Provence", 365], ["Club exemple B", "Lançon", 290]];
-    return `<ol class="dc-list">${ex.map((c, i) => `<li><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${c[0]}</b><span class="small mute">${c[1]}</span></span><span class="dc-v">${c[2]}<small> pts/membre</small></span></li>`).join("")}</ol>`;
+    const ex = [["Shadow Training Club", "Pélissanne", "4 820 pompes"], ["Club exemple A", "Salon-de-Provence", "4 310 pompes"], ["Club exemple B", "Lançon", "3 150 pompes"]];
+    return `<ol class="dc-list">${ex.map((c, i) => `<li><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${c[0]}</b><span class="small mute">${c[1]}</span></span><span class="dc-v" style="font-size:18px">${c[2]}</span></li>`).join("")}</ol>`;
   }
 
   // Points : chaque module de l'appli envoie un évènement « st-points »
@@ -87,7 +104,8 @@
   });
   document.addEventListener("click", async e => {
     const b = e.target.closest("#dc-root button"); if (!b) return;
-    if (b.id === "dc-edit") { editing = true; if (!clubs.length) await load(); render(); }
+    if (b.dataset.cat) { cat = b.dataset.cat; render(); }
+    else if (b.id === "dc-edit") { editing = true; if (!clubs.length) await load(); render(); }
     else if (b.id === "dc-cancel") { editing = false; render(); }
     else if (b.dataset.ok) { await sb().from("app_clubs").update({ valide: true }).eq("id", b.dataset.ok); data = null; await load(); render(); }
     else if (b.dataset.del) { await sb().from("app_clubs").delete().eq("id", b.dataset.del); data = null; await load(); render(); }

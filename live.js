@@ -91,6 +91,30 @@ function frameMetrics(p) {
   return out;
 }
 
+// ---------- Compteur de répétitions (pompes, squats) ----------
+const ang = (a, b, c) => { const v1 = [a.x - b.x, a.y - b.y], v2 = [c.x - b.x, c.y - b.y]; const cs = (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2) || 1); return Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI; };
+const REP = { pompes: { down: 95, up: 150, nom: "pompes" }, squats: { down: 105, up: 160, nom: "squats" } };
+function sideAngle(p, a, b, c) { const out = []; for (const s of ["g", "d"]) { const A = p[L[a + "_" + s]], B = p[L[b + "_" + s]], C = p[L[c + "_" + s]]; if (vis(A) && vis(B) && vis(C)) out.push(ang(A, B, C)); } return out.length ? Math.min(...out) : null; }
+function newCounter(ex) { return { ex, t0: performance.now(), n: 0, phase: "up", sm: null, last: 0, seen: 0, frames: 0, bad: 0 }; }
+// renvoie true quand une répétition complète vient d'être comptée
+function feedRep(c, lms) {
+  c.frames++; const p = lms && lms[0]; if (!p) return false;
+  let a = null;
+  if (c.ex === "squats") a = sideAngle(p, "ha", "ge", "ch");
+  else {
+    a = sideAngle(p, "ep", "co", "po");
+    // corps à l'horizontale (épaules et chevilles à peu près à la même hauteur), sinon on ne compte pas
+    const sh = vis(p[L.ep_g]) ? p[L.ep_g] : p[L.ep_d], an = vis(p[L.ch_g]) ? p[L.ch_g] : vis(p[L.ch_d]) ? p[L.ch_d] : (vis(p[L.ge_g]) ? p[L.ge_g] : p[L.ge_d]);
+    if (!vis(sh) || !vis(an) || Math.abs(sh.y - an.y) > Math.abs(sh.x - an.x) * 0.7) { c.bad++; return false; }
+  }
+  if (a == null) return false;
+  c.seen++; c.sm = c.sm == null ? a : c.sm * 0.5 + a * 0.5;
+  const R = REP[c.ex], now = performance.now();
+  if (c.phase === "up" && c.sm < R.down) c.phase = "down";
+  else if (c.phase === "down" && c.sm > R.up && now - c.last > 600) { c.phase = "up"; c.last = now; c.n++; return true; }
+  return false;
+}
+
 function newRound(mode, disc) {
   return { mode, disc, t0: 0, frames: 0, seen: 0, guardSum: 0, guardN: 0, punches: 0, armed: { g: true, d: true },
     hold: { guard_low_g: 0, guard_low_d: 0, balance: 0, elbow_out_g: 0, elbow_out_d: 0 }, counts: { guard_low: 0, balance: 0, elbow_out: 0 }, events: [], prevT: 0 };
@@ -221,7 +245,11 @@ function loopLive() {
     let res = null; try { res = det.detectForVideo(v, ts); } catch (e) { }
     const lms = res && res.landmarks;
     draw($("an-canvas"), v, lms);
-    if (round) {
+    if (counter) {
+      if (feedRep(counter, lms)) { $("an-reps").textContent = counter.n; $("an-reps").classList.remove("pop"); void $("an-reps").offsetWidth; $("an-reps").classList.add("pop"); speak(counter.n % 10 === 0 ? `${counter.n} ! Continue !` : String(counter.n), true); }
+      if (counter.ex === "pompes" && counter.bad > 90 && !counter.warned) { counter.warned = true; speak("Mets le téléphone au sol, de profil, corps entier visible.", true); }
+      $("an-timer").textContent = fmt((ts - counter.t0) / 1000);
+    } else if (round) {
       const t = (ts - round.t0) / 1000; const iss = feed(round, lms, t);
       if (iss) alertUser(iss);
       else if (voice && t > 8) { const now = performance.now(); if (now - lastAlert > 12000 && now - lastPraise > 15000 && now - lastSpoken > 6000 && lms && lms[0]) { lastPraise = now; speak(pick(PRAISE)); } }
@@ -230,14 +258,32 @@ function loopLive() {
   }
   raf = requestAnimationFrame(loopLive);
 }
+let counter = null;
 function toggleRound() {
-  const b = $("an-round");
+  const b = $("an-round"), ex = $("an-ex") ? $("an-ex").value : "shadow";
+  if (ex !== "shadow" || counter) {
+    if (!counter) { counter = newCounter(ex); $("an-reps").hidden = false; $("an-reps").textContent = "0"; b.textContent = "Terminer la série"; b.classList.add("stop"); status(`Compteur de ${REP[ex].nom} en cours…`); speak(ex === "pompes" ? "C'est parti, je compte tes pompes. Descends la poitrine près du sol." : "C'est parti, je compte tes squats. Descends les cuisses à l'horizontale.", true); }
+    else {
+      const c = counter, dur = (performance.now() - c.t0) / 1000; counter = null; $("an-reps").hidden = true;
+      b.textContent = "Démarrer la série"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Série terminée.");
+      speak(`Bravo, ${c.n} ${REP[c.ex].nom} !`, true);
+      if (c.n > 0) try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: c.ex, n: c.n } })); } catch (e) { }
+      $("an-out").hidden = false;
+      const cad = dur > 5 ? Math.round(c.n / dur * 60) : 0, vu = c.frames ? Math.round(100 * c.seen / c.frames) : 0;
+      $("an-coach").innerHTML = `<p><b>${c.n} ${REP[c.ex].nom}</b> en ${fmt(dur)}${cad ? ` · ${cad} par minute` : ""}.</p>` +
+        (vu < 50 ? `<p>⚠️ Ton corps était peu visible (${vu} %). Pose le téléphone plus loin, de profil, pour que chaque répétition soit comptée.</p>` : "") +
+        `<p>${c.ex === "pompes" ? "Une pompe compte quand le coude descend sous 95° puis se tend. Garde le corps gainé de la tête aux pieds." : "Un squat compte quand le genou descend sous 105° puis se tend. Dos droit, genoux dans l'axe des pieds."}</p>` +
+        `<p class="small">Si tu participes au défi inter-clubs, tes répétitions sont ajoutées au score de ton club.</p>`;
+      $("an-out").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return;
+  }
   if (!round) { round = newRound("live", $("an-disc").value); round.t0 = performance.now(); round.prevT = 0; b.textContent = "Arrêter le round"; b.classList.add("stop"); status("Round en cours…"); lastPraise = performance.now(); speak("C'est parti ! Garde haute, je te corrige en direct.", true); }
   else { const dur = (performance.now() - round.t0) / 1000; const j = summary(round, dur); round = null; b.textContent = "Démarrer le round"; b.classList.remove("stop"); $("an-timer").textContent = "0:00"; status("Round terminé."); speak("Round terminé, bien joué.", true); if (dur >= 60) try { dispatchEvent(new CustomEvent("st-points", { detail: { kind: "live", n: 1 } })); } catch (e) { } showResult(j); }
 }
 function stopCam() {
   try { speechSynthesis.cancel(); } catch (e) { } wakeOff();
-  running = false; cancelAnimationFrame(raf); round = null;
+  running = false; cancelAnimationFrame(raf); round = null; counter = null; if ($("an-reps")) $("an-reps").hidden = true;
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   const v = $("an-video"); if (v) { v.srcObject = null; }
   const b = $("an-round"); if (b) { b.disabled = true; b.textContent = "Démarrer le round"; b.classList.remove("stop"); }
@@ -297,6 +343,7 @@ function init() {
   $("an-flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; if (stream) startCam(); };
   $("an-round").onclick = toggleRound;
   $("an-sound").onchange = e => sound = e.target.checked;
+  if ($("an-ex")) $("an-ex").onchange = e => { const c = e.target.value !== "shadow"; $("an-exhint").hidden = !c; $("an-disc").closest && ($("an-disc").previousElementSibling.hidden = c, $("an-disc").hidden = c); if (!counter && !round) $("an-round").textContent = c ? "Démarrer la série" : "Démarrer le round"; };
   if ($("an-voice")) $("an-voice").onchange = e => { voice = e.target.checked; if (!voice) try { speechSynthesis.cancel(); } catch (er) { } };
   $("an-pick").onclick = () => $("an-file").click();
   $("an-file").onchange = e => { pickFile(e.target.files[0]); e.target.value = ""; };
