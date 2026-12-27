@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : contenus de base (rédigés pour l'appli, à faire relire par un coach diplômé)
 window.ST = {
   disciplines: [

@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Détection de posture sur l'appareil avec MediaPipe Pose (Apache 2.0, Google)
 import { PoseLandmarker } from "./mp/vision_bundle.mjs";
 const LOADER = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm/vision_wasm_internal.js";

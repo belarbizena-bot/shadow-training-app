@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Textes légaux : MODÈLES à compléter et à faire valider par un juriste avant toute commercialisation.
 window.ST_LEGAL = {
   version: "1.3",

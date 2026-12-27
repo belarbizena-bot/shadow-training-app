@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : connexion, base de données, IA (via le serveur) et voix, sans Claude.
 // Expose window.claude.use(nom) avec la même interface que celle utilisée par app.js.
 {

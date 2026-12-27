@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : défi inter-clubs (classement de la semaine).
 // Points gagnés seulement par des activités faites dans l'appli ; barème et plafonds quotidiens vérifiés sur le serveur.
 // Inscription volontaire : seuls le pseudo et le club sont visibles des autres.

@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : fonctionnement hors connexion (minuteur, fiches, 3D).
 // Ne met JAMAIS en cache les appels à Supabase ou à l'IA (données privées) :
 // seuls les fichiers de l'appli (même site) et les librairies jsdelivr sont gardés.

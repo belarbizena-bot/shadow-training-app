@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : recherche de clubs réels autour de l'élève.
 // Données : OpenStreetMap (Nominatim pour la ville, Overpass pour les clubs), gratuites et sans clé.
 // Notes et avis : lien vers Google Maps pour chaque club ; notes affichées seulement si le serveur a une clé Google.

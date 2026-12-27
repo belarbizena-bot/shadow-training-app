@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : analyse vidéo sans IA, 100 % sur l'appareil (MediaPipe Pose, Apache 2.0)
 // Mode A : caméra en direct. Mode B : vidéo importée (30 s max).
 // Aucune image ni vidéo ne quitte le navigateur. Aucun appel à un serveur payant.

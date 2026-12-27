@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : page « Cours et tarifs » du club.
 // Planning, tranches d'âge, public (mixte, femmes, hommes, enfants, ados), tarifs et ce qui est inclus.
 // Données : app_shared "clubinfo/config" (lecture pour tous les connectés, modification par le coach seulement, RLS).

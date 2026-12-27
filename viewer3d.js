@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : boxeur néon 3D (modèle Meshy, squelette Mixamo), affiché dans la fiche technique touchée.
 // Un seul moteur 3D pour toute la page : il se déplace dans la fiche active.
 import * as THREE from "three";

@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : image à partager (Instagram, WhatsApp…) et écran de classement du club (TV, vidéoprojecteur).
 // L'image est dessinée dans le téléphone (canvas) : rien n'est envoyé à un serveur.
 (() => {

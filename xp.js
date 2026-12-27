@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : série de jours (streak), XP et niveaux. Gardé sur ce téléphone, aucun envoi.
 (() => {
   const $ = id => document.getElementById(id);

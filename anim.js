@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : combattant hologramme animé pour chaque technique
 // Repère 200 x 200, le combattant regarde vers la droite (garde orthodoxe : gauche devant).
 {

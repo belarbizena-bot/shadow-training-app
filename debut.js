@@ -1,3 +1,4 @@
+// © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction ou réutilisation interdite sans autorisation écrite.
 // Shadow Training : « Je débute » — parcours interactif des premiers pas + renforcement musculaire guidé.
 // 100 % sur le téléphone : aucune donnée envoyée, progression gardée dans ce navigateur.
 (() => {
