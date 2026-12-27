@@ -57,6 +57,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 </style>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 
 <style>
 .top{position:sticky;top:0;z-index:20;background:rgba(9,9,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid #1e1e25}
@@ -68,18 +69,19 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .tabs a.on{color:#fff;background:#22161a;box-shadow:inset 0 -2px 0 var(--red)}
 .bnav{display:none}
 @media(max-width:860px){.top .tabs{display:none}
-.bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(12,12,16,.96);border-top:1px solid #23232b;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:11.5px;min-height:48px;justify-content:center}
+.bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(12,12,16,.96);border-top:1px solid #23232b;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12.5px;min-height:52px;justify-content:center;font-weight:500}
 .bnav a.on{color:#fff}.bnav a.on svg{stroke:var(--red2)}
 .bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}}
 </style>
 <header class="top"><div class="wrap">
   <div class="brand">SHADOW <b>TRAINING</b></div>
-  <nav class="tabs" id="tabs"></nav>
+  <nav class="tabs" id="tabs" aria-label="Navigation principale"></nav>
   <button id="acct" class="ghost small" hidden title="Mon compte"><span id="acct-out">Déconnexion</span></button>
 </div></header>
 
-<main class="wrap">
+<main class="wrap" id="contenu" tabindex="-1">
+<a id="backbar" class="backbar" href="#accueil" hidden></a>
 
 <!-- ACCUEIL -->
 <style>
@@ -122,15 +124,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       <div class="stat"><b id="h-ana">0</b><span>analyses vidéo</span></div>
     </div>
   </div>
-  <div class="grid tiles">
-    <a href="#coach"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><b>Coach IA</b><span class="mute small">Pose ta question : technique, programme, récup, nutrition</span><span class="go">Ouvrir →</span></a>
-    <a href="#video"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg></span><b>Analyse vidéo</b><span class="mute small">Correction en direct gratuite ou analyse détaillée par l'IA</span><span class="go">Ouvrir →</span></a>
-    <a href="#rounds"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg></span><b>Minuteur de rounds</b><span class="mute small">Les enchaînements annoncés à voix haute</span><span class="go">Ouvrir →</span></a>
-    <a href="#progres"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg></span><b>Progrès et défis</b><span class="mute small">Tes records, ta courbe, le classement du club</span><span class="go">Ouvrir →</span></a>
-  </div>
   <div class="xp-card" id="xp-card"></div>
   <a href="#debuter" class="tile-wide tile-debut"><span class="ti">🥇</span><span><b>Tu débutes ? Commence ici</b><span class="mute small">7 étapes guidées à la voix, renfo sans matériel, et défis Commando pour les confirmés</span></span><span class="go">Go →</span></a>
-  <a href="#cours" class="tile-wide"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg></span><span><b>Cours, horaires et tarifs</b><span class="mute small">Planning de la semaine, âges, cours femmes et enfants, prix et ce qui est inclus</span></span><span class="go">Voir →</span></a>
  </div>
   <style>
   .ck{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
@@ -161,6 +156,48 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
     <div class="row" style="margin-top:12px"><button class="btn" id="k-go">Ma séance du jour</button><span class="note" id="k-st"></span></div>
     <div class="out" id="k-out"></div>
   </div>
+</section>
+
+<!-- ONGLETS -->
+<section class="view" id="v-entrainer">
+  <h2 class="chrome">S'entraîner</h2>
+  <p class="mute">Choisis ce que tu veux faire aujourd'hui.</p>
+  <nav class="hub" aria-label="Entraînements">
+    <a class="hubc" href="#debuter"><span class="ti" aria-hidden="true">🥇</span><span class="hubt"><b>Entraînement guidé</b><span>Débuter pas à pas, renfo sans matériel, défis Commando</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hubc" href="#rounds"><span class="ti" aria-hidden="true">⏱️</span><span class="hubt"><b>Minuteur de rounds</b><span>Les enchaînements annoncés à voix haute</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hubc" href="#analyse"><span class="ti" aria-hidden="true">📷</span><span class="hubt"><b>Correction caméra et compteurs</b><span>Conseils en direct, pompes, squats et coups comptés</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hubc" href="#techniques"><span class="ti" aria-hidden="true">📖</span><span class="hubt"><b>Techniques et clés</b><span>Coups, défenses, clés et étranglements expliqués</span></span><span class="chev" aria-hidden="true">›</span></a>
+  </nav>
+</section>
+<section class="view" id="v-monclub">
+  <h2 class="chrome">Mon club</h2>
+  <nav class="hub" aria-label="Club">
+    <a class="hubc" href="#cours"><span class="ti" aria-hidden="true">📅</span><span class="hubt"><b>Cours, horaires et tarifs</b><span>Planning, âges, cours femmes et enfants, abonnement en ligne</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hubc" href="#ecran"><span class="ti" aria-hidden="true">📺</span><span class="hubt"><b>Écran du club</b><span>Le classement en direct sur une TV ou un vidéoprojecteur</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <div id="hub-coach" hidden><a class="hubc" href="#club"><span class="ti" aria-hidden="true">🧑‍🏫</span><span class="hubt"><b>Espace coach</b><span>Suis tes élèves, leurs alertes, et envoie tes retours</span></span><span class="chev" aria-hidden="true">›</span></a></div>
+  </nav>
+  <div id="dc-root" style="margin-top:12px"></div>
+  <div class="card" style="margin-top:14px">
+    <h3>Défis du club</h3>
+    <p class="note">Ton meilleur score est enregistré avec ton pseudo. Tout le monde voit le classement.</p>
+    <div id="d-list" class="grid g2"></div>
+    <div id="d-admin" hidden style="margin-top:12px">
+      <h3>Ajouter un défi (coach)</h3>
+      <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end">
+        <div><label for="d-t">Intitulé</label><input id="d-t" maxlength="60" placeholder="Ex. 300 coups de pied cette semaine"></div>
+        <div><label for="d-u">Unité</label><input id="d-u" maxlength="20" placeholder="coups"></div>
+        <button class="btn" id="d-add">Ajouter</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-moi">
+  <h2 class="chrome">Moi</h2>
+  <nav class="hub" aria-label="Mon espace">
+    <a class="hubc" href="#progres"><span class="ti" aria-hidden="true">📈</span><span class="hubt"><b>Mes progrès</b><span>Records, courbe, dossier et retours de ton coach</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hubc" href="#cours" data-scroll="of-pay"><span class="ti" aria-hidden="true">💳</span><span class="hubt"><b>Mon abonnement et mes factures</b><span>Payer en ligne, télécharger une facture, résilier</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hubc" href="#legal"><span class="ti" aria-hidden="true">⚖️</span><span class="hubt"><b>Informations légales</b><span>Conditions, confidentialité, crédits</span></span><span class="chev" aria-hidden="true">›</span></a>
+  </nav>
   <div class="grid g2" style="margin-top:16px">
     <div class="card">
       <h3>Mon profil</h3>
@@ -188,6 +225,14 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       <div id="plan-out"><p class="mute">Pas encore de programme. Remplis ton profil puis appuie sur « Créer avec l'IA ».</p></div>
     </div>
   </div>
+  <div class="card" style="margin-top:14px" id="mes-donnees">
+    <h3>Mes données</h3>
+    <p class="note">Tes données t'appartiennent : tu peux les consulter, les copier, retirer ton accord ou tout effacer.</p>
+    <label class="row" style="margin:8px 0;color:var(--ink)"><input type="checkbox" id="md-sante" style="width:auto;min-height:0"> J'autorise l'utilisation de mes antécédents et blessures (données de santé) pour adapter mes conseils</label>
+    <div class="row" style="margin-top:10px"><button id="md-copy">Copier mes données</button><button id="md-del" style="border-color:#8a2a1e;color:#ff9b80">Supprimer toutes mes données</button><a href="#legal" class="small">Confidentialité et CGU</a></div>
+    <div id="md-confirm" class="corr alert" hidden><b>Tout supprimer ?</b><p class="small">Profil, carnet, analyses, dossier, partage avec le coach et scores des défis seront effacés définitivement.</p><div class="row"><button class="btn" id="md-yes">Oui, tout supprimer</button><button id="md-no">Annuler</button></div></div>
+    <p class="note" id="md-msg"></p>
+  </div>
 </section>
 
 <!-- COACH -->
@@ -207,6 +252,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .sugs button{flex:0 1 auto;font-size:13.5px;min-height:38px;padding:6px 12px;text-align:left}
 </style>
 <section class="view" id="v-coach">
+  <div class="seg" role="navigation" aria-label="Coach IA"><a href="#coach" class="on" aria-current="page">💬 Discuter</a><a href="#video">🎥 Analyse vidéo</a></div>
   <div class="grid coachg">
     <div class="card chat">
       <div class="row" style="justify-content:space-between"><div><h2 class="chrome">Coach IA</h2><div class="note">Tu échanges avec une intelligence artificielle, pas avec un humain.</div></div><button class="ghost small" id="c-new">Nouvelle discussion</button></div>
@@ -241,6 +287,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .prog{height:6px;background:#24242c;border-radius:9px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--red2);transition:width .3s}
 </style>
 <section class="view" id="v-video">
+  <div class="seg" role="navigation" aria-label="Coach IA"><a href="#coach">💬 Discuter</a><a href="#video" class="on" aria-current="page">🎥 Analyse vidéo</a></div>
   <div class="grid g2">
     <div class="card">
       <h2 class="chrome">Analyse vidéo</h2>
@@ -251,7 +298,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       </div>
       <p class="mute">Filme-toi 5 à 20 secondes, de face ou de trois-quarts, en entier dans l'image. Ton squelette est détecté sur ton téléphone (MediaPipe), puis le coach IA analyse ta technique image par image.</p>
       <div class="drop" id="v-drop">
-        <input type="file" id="v-file" accept="video/*" style="display:none">
+        <input type="file" id="v-file" accept="video/*" style="display:none" aria-label="Choisir une vidéo">
         <button class="btn" id="v-pick">Choisir ou filmer une vidéo</button>
         <p class="note">Ta vidéo reste sur ton téléphone : seules 6 images clés sont envoyées à l'IA.</p>
         <p class="note">Conseils : corps entier dans l'image (pieds compris), de profil ou de trois-quarts, bonne lumière, téléphone posé, rien devant toi (sac, partenaire).</p>
@@ -312,7 +359,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
         <button class="btn" id="an-round" disabled style="width:100%;margin-top:12px">Démarrer le round</button>
       </div>
       <div id="an-up" hidden>
-        <input type="file" id="an-file" accept="video/*" style="display:none">
+        <input type="file" id="an-file" accept="video/*" style="display:none" aria-label="Choisir une vidéo">
         <button class="btn" id="an-pick" style="margin-top:12px">Choisir ou filmer une vidéo</button>
         <p class="small" id="an-upinfo"></p>
         <button class="btn" id="an-upgo" disabled style="width:100%">Analyser</button>
@@ -372,8 +419,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .defi{background:#111116;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 </style>
 <section class="view" id="v-progres">
-  <h2 class="chrome">Progrès et défis</h2>
-  <div id="dc-root" style="margin-top:12px"></div>
+  <h2 class="chrome">Mes progrès</h2>
   <div class="grid g2" style="margin-top:12px">
     <div class="card">
       <h3>Noter une performance</h3>
@@ -387,7 +433,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       <div class="rec" id="g-rec"></div>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between"><h3>Ma courbe</h3><select id="g-pick" style="width:auto"></select></div>
+      <div class="row" style="justify-content:space-between"><h3>Ma courbe</h3><select id="g-pick" style="width:auto" aria-label="Exercice affiché sur la courbe"></select></div>
       <svg id="g-chart" role="img" aria-label="Courbe de progression"></svg>
       <h3 style="margin-top:12px">Historique</h3>
       <ul class="log" id="g-log"></ul>
@@ -404,27 +450,6 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
       <label class="row" style="margin:6px 0;color:var(--ink)"><input type="checkbox" id="sh-on" style="width:auto;min-height:0"> Partager mon suivi avec mon coach</label>
       <p class="note">Si tu coches : ton coach voit ton pseudo, ta discipline, ton niveau, tes séances de la semaine, ta dernière note vidéo, tes points faibles et tes alertes douleur. Tu peux décocher à tout moment, et ton suivi partagé est alors effacé.</p>
       <div id="rt-out" style="margin-top:10px"><p class="mute">Pas encore de retour de ton coach.</p></div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:14px" id="mes-donnees">
-    <h3>Mes données</h3>
-    <p class="note">Tes données t'appartiennent : tu peux les consulter, les copier, retirer ton accord ou tout effacer.</p>
-    <label class="row" style="margin:8px 0;color:var(--ink)"><input type="checkbox" id="md-sante" style="width:auto;min-height:0"> J'autorise l'utilisation de mes antécédents et blessures (données de santé) pour adapter mes conseils</label>
-    <div class="row" style="margin-top:10px"><button id="md-copy">Copier mes données</button><button id="md-del" style="border-color:#8a2a1e;color:#ff9b80">Supprimer toutes mes données</button><a href="#legal" class="small">Confidentialité et CGU</a></div>
-    <div id="md-confirm" class="corr alert" hidden><b>Tout supprimer ?</b><p class="small">Profil, carnet, analyses, dossier, partage avec le coach et scores des défis seront effacés définitivement.</p><div class="row"><button class="btn" id="md-yes">Oui, tout supprimer</button><button id="md-no">Annuler</button></div></div>
-    <p class="note" id="md-msg"></p>
-  </div>
-  <div class="card" style="margin-top:14px">
-    <h3>Défis du club</h3>
-    <p class="note">Ton meilleur score est enregistré avec ton pseudo. Tout le monde voit le classement.</p>
-    <div id="d-list" class="grid g2"></div>
-    <div id="d-admin" hidden style="margin-top:12px">
-      <h3>Ajouter un défi (coach)</h3>
-      <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end">
-        <div><label for="d-t">Intitulé</label><input id="d-t" maxlength="60" placeholder="Ex. 300 coups de pied cette semaine"></div>
-        <div><label for="d-u">Unité</label><input id="d-u" maxlength="20" placeholder="coups"></div>
-        <button class="btn" id="d-add">Ajouter</button>
-      </div>
     </div>
   </div>
 </section>
@@ -444,7 +469,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 </style>
 <section class="view" id="v-techniques">
   <h2 class="chrome">Techniques et méthode</h2>
-  <div class="row" style="margin:12px 0"><select id="t-disc" style="width:auto"></select><input id="t-q" placeholder="Chercher une technique…" style="flex:1;width:auto"></div>
+  <div class="row" style="margin:12px 0"><select id="t-disc" style="width:auto" aria-label="Filtrer par discipline"></select><input id="t-q" aria-label="Chercher une technique" placeholder="Chercher une technique…" style="flex:1;width:auto"></div>
   <div class="grid g3" id="t-list"></div>
   <div class="card" style="margin-top:16px">
     <h3>Vidéos du coach</h3>
@@ -455,7 +480,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
         <div><label for="t-vd">Discipline</label><select id="t-vd"></select></div>
         <button class="btn" id="t-vb">Ajouter une vidéo</button>
       </div>
-      <input type="file" id="t-vf" accept="video/mp4,video/webm,video/*" style="display:none">
+      <input type="file" id="t-vf" accept="video/mp4,video/webm,video/*" style="display:none" aria-label="Choisir une vidéo">
       <p class="note" id="t-vmsg">Vidéo de 32 Mo maximum. Filme seulement des personnes d'accord pour apparaître.</p>
     </div>
   </div>
@@ -554,6 +579,22 @@ body.ec-on header,body.ec-on nav,body.ec-on .tabbar,body.ec-on footer{display:no
 .ec-x{position:fixed;top:14px;right:14px;opacity:.35;background:transparent}.ec-x:hover{opacity:1}
 .ec-empty{max-width:720px;margin:20vh auto;text-align:center}
 #dc-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#1d1d23;border:1px solid rgba(255,90,60,.6);color:#fff;padding:10px 16px;border-radius:99px;opacity:0;transition:.3s;z-index:99;pointer-events:none}#dc-toast.on{opacity:1;transform:translateX(-50%)}
+.hub{display:grid;gap:10px;margin-top:12px}@media(min-width:760px){.hub{grid-template-columns:1fr 1fr}}
+.hub>div{display:contents}.hub>div[hidden]{display:none}
+.hubc{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 16px;text-decoration:none;color:inherit;background:linear-gradient(160deg,#1b1418,#141418 60%);border:1px solid #2e2228;border-radius:18px}
+.hubc:hover{border-color:var(--red)}.hubc .ti{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(224,22,27,.14);border:1px solid rgba(255,90,60,.35)}
+.hubt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.hubt b{font-family:"Barlow Condensed";font-size:22px;line-height:1.1}.hubt span{color:var(--mute);font-size:14.5px;line-height:1.35}
+.chev{font-size:30px;color:var(--glow);line-height:1}
+.seg{display:flex;gap:6px;background:#111116;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px;max-width:460px}
+.seg a{flex:1;text-align:center;min-height:44px;display:grid;place-items:center;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:600}
+.seg a.on{background:linear-gradient(180deg,#e0161b,#b10f15);color:#fff}
+.backbar{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;margin:-4px 0 4px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}.backbar[hidden]{display:none}
+.backbar:hover{color:var(--glow)}
+.skip{position:absolute;left:-9999px;top:8px;z-index:200;background:#fff;color:#000;padding:12px 16px;border-radius:10px;font-weight:700}.skip:focus{left:8px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
+main:focus,main:focus-visible,h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-visible{outline:none}
+@media(max-width:700px){.sugs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sugs button{flex:0 0 auto;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .tile-wide{display:flex;align-items:center;gap:12px;margin-top:12px;background:linear-gradient(160deg,#2a1210,#141418 70%);border:1px solid rgba(255,90,60,.5);border-radius:18px;padding:14px 16px;text-decoration:none;color:inherit}
 .tile-wide b{font-family:"Barlow Condensed";font-size:21px;display:block}.tile-wide>span:nth-child(2){flex:1;min-width:0}.tile-wide .go{color:var(--glow);font-weight:600;white-space:nowrap}
 .tile-wide .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(224,22,27,.14);border:1px solid rgba(255,90,60,.35);flex:none}.tile-wide .ti svg{width:22px;height:22px;fill:none;stroke:var(--glow);stroke-width:2;stroke-linecap:round}
@@ -592,11 +633,11 @@ body.ec-on header,body.ec-on nav,body.ec-on .tabbar,body.ec-on footer{display:no
 </div>
 
 <footer class="wrap" style="padding:20px 16px 30px;border-top:1px solid #1e1e25;margin-top:20px">
-  <p class="note">© 2026 Shadow Training · <a href="#legal">Mentions légales</a> · <a href="#legal">CGU</a> · <a href="#legal">Confidentialité</a> · <a href="#progres" id="ft-data">Mes données</a> · version <span id="ft-ver"></span></p>
+  <p class="note">© 2026 Shadow Training · <a href="#legal">Mentions légales</a> · <a href="#legal">CGU</a> · <a href="#legal">Confidentialité</a> · <a href="#moi" id="ft-data" data-scroll="mes-donnees">Mes données</a> · version <span id="ft-ver"></span></p>
   <p class="note">Shadow Training ne remplace pas un entraîneur diplômé ni un professionnel de santé.</p>
 </footer>
 
-<nav class="bnav" id="bnav"></nav>
+<nav class="bnav" id="bnav" aria-label="Navigation principale"></nav>
 
 <div class="breath" id="cs" hidden style="overflow:auto;justify-content:flex-start;padding-top:40px;background:#09090c">
   <div style="max-width:520px;width:100%;text-align:left">
@@ -628,15 +669,15 @@ body.ec-on header,body.ec-on nav,body.ec-on .tabbar,body.ec-on footer{display:no
 <script src="config.js?v=17"></script>
 <script src="backend.js?v=17"></script>
 <script src="data.js?v=47"></script>
-<script src="legal.js?v=51"></script>
+<script src="legal.js?v=55"></script>
 <script src="anim.js?v=17"></script>
 <script src="clubs.js?v=44"></script>
-<script src="app.js?v=51"></script>
-<script src="offre.js?v=54"></script>
+<script src="app.js?v=55"></script>
+<script src="offre.js?v=55"></script>
 <script src="debut.js?v=42"></script>
-<script src="defi.js?v=51"></script>
-<script src="xp.js?v=51"></script>
-<script src="partage.js?v=51"></script>
+<script src="defi.js?v=55"></script>
+<script src="xp.js?v=55"></script>
+<script src="partage.js?v=55"></script>
 <script type="module" src="pose.js?v=17"></script>
 <script type="module" src="live.js?v=50"></script>
 <script type="module" src="viewer3d.js?v=42"></script>

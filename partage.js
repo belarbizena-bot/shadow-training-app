@@ -66,7 +66,7 @@
   }
   function paint() {
     const el = $("ec-root"); if (!el) return;
-    if (!data) { el.innerHTML = `<div class="ec-empty"><h2>Écran du club</h2><p>Connecte-toi avec le compte du club pour afficher le classement du défi en direct.</p><a class="btn" href="#progres" style="text-decoration:none">Retour</a></div>`; return; }
+    if (!data) { el.innerHTML = `<div class="ec-empty"><h2>Écran du club</h2><p>Connecte-toi avec le compte du club pour afficher le classement du défi en direct.</p><a class="btn" href="#monclub" style="text-decoration:none">Retour</a></div>`; return; }
     const S = slides();
     if (!S.length) { el.innerHTML = `<div class="ec-empty"><h2>Défi inter-clubs du mois</h2><p>Aucun point ce mois-ci pour le moment. Lancez une séance : le classement s'affichera ici.</p></div>`; return; }
     idx %= S.length; const s = S[idx];
@@ -92,7 +92,7 @@
   function onHash() { if (location.hash === "#ecran") start(); else if (tRot) { stop(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } } }
   addEventListener("hashchange", onHash);
   document.addEventListener("click", e => {
-    if (e.target.closest("#ec-x")) { location.hash = "#progres"; return; }
+    if (e.target.closest("#ec-x")) { location.hash = "#monclub"; return; }
     if (e.target.closest("#xp-share")) { shareXp(); return; }
     const b = e.target.closest("[data-share-club]");
     if (b) { const d = b.dataset; share({ kicker: "Défi inter-clubs du mois", title: d.club, big: d.rank, unit: "AU CLASSEMENT GÉNÉRAL", lines: [d.pts ? `${d.pts} points en moyenne par membre` : "", "Qui viendra nous détrôner ?"].filter(Boolean), text: `${d.club} est ${d.rank} au défi inter-clubs` }); }

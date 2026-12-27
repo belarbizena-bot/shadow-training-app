@@ -150,7 +150,7 @@
     else if (b.dataset.del) { await sb().from("app_clubs").delete().eq("id", b.dataset.del); data = null; await load(); render(); }
     else if (b.id === "dc-quit") { await sb().from("app_joueurs").delete().eq("user_id", (await sb().auth.getUser()).data.user.id); editing = false; data = null; render(); }
   });
-  addEventListener("hashchange", () => { if (location.hash === "#progres") { data = null; render(); } });
+  addEventListener("hashchange", () => { if (location.hash === "#monclub") { data = null; render(); } });
   window.STDefi = { render };
-  setTimeout(() => { if (location.hash === "#progres") render(); }, 1500);
+  setTimeout(() => { if (location.hash === "#monclub") render(); }, 1500);
 })();

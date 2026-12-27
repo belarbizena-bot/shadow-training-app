@@ -29,28 +29,40 @@ let db = null, user = null, sample = null, tts = null, assets = null, uid = null
 // ---------- Navigation ----------
 const VIEWS = [
   ["accueil", "Accueil", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
-  ["coach", "Coach", "M4 5h16v11H8l-4 4z"],
-  ["video", "Vidéo", "M3 6h13v12H3zM16 10l5-3v10l-5-3"],
-  ["rounds", "Rounds", "M12 8v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 2h6"],
-  ["progres", "Progrès", "M3 20h18M6 16l4-5 3 3 5-7"],
-  ["techniques", "Techniques", "M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"]
+  ["entrainer", "S'entraîner", "M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"],
+  ["coach", "Coach IA", "M4 5h16v11H8l-4 4z"],
+  ["monclub", "Club", "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"],
+  ["moi", "Moi", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"]
 ];
-const ALLVIEWS = [...VIEWS.map(v => v[0]), "club", "legal", "analyse", "cours", "debuter", "ecran"];
-$("tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join("") + `<a href="#cours" data-k="cours">Cours</a>`;
-$("bnav").innerHTML = VIEWS.map(([k, t, p]) => `<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${t}</a>`).join("");
+// Pages rangées sous un onglet : bouton « Retour » vers l'onglet parent
+const PARENT = { debuter: "entrainer", rounds: "entrainer", analyse: "entrainer", techniques: "entrainer", video: "coach", cours: "monclub", ecran: "monclub", club: "monclub", progres: "moi", legal: "moi" };
+const TITRES = { debuter: "Entraînement guidé", rounds: "Minuteur", analyse: "Correction caméra", techniques: "Techniques", video: "Analyse vidéo", cours: "Cours et tarifs", ecran: "Écran du club", club: "Espace coach", progres: "Mes progrès", legal: "Informations légales" };
+const ALLVIEWS = [...VIEWS.map(v => v[0]), ...Object.keys(PARENT)];
+$("tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join("");
+$("bnav").innerHTML = VIEWS.map(([k, t, p]) => `<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${p}"/></svg><span>${t}</span></a>`).join("");
 function show(k) {
   if (!ALLVIEWS.includes(k) || (k === "club" && !canEdit)) k = "accueil";
   S.tab = k;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + k));
-  const navK = k === "analyse" ? "video" : k;
-  document.querySelectorAll("[data-k]").forEach(a => a.classList.toggle("on", a.dataset.k === navK));
+  const navK = PARENT[k] || k;
+  document.querySelectorAll("[data-k]").forEach(a => { const on = a.dataset.k === navK; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const bb = $("backbar"), par = PARENT[k];
+  if (bb) { bb.hidden = !par; if (par) { const lab = VIEWS.find(v => v[0] === par)[1]; bb.href = "#" + par; bb.textContent = "← " + lab; bb.setAttribute("aria-label", "Retour à " + lab); } }
+  const vt = (VIEWS.find(v => v[0] === k) || [0, TITRES[k] || ""])[1];
+  document.title = (k === "accueil" ? "" : vt + " · ") + "Shadow Training";
   window.scrollTo(0, 0);
+  // Lecteur d'écran et clavier : on place le focus sur le titre de la nouvelle page (pas au premier chargement)
+  if (show.ready) { const h = document.querySelector("#v-" + k + " h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
+  show.ready = true;
+  const sc = show.scrollTo; show.scrollTo = null; if (sc) setTimeout(() => { const el = $(sc); if (el) el.scrollIntoView({ block: "start" }); }, 600);
   if (k === "progres") drawChart();
+  if (k === "monclub" && window.STDefi && STDefi.refresh) STDefi.refresh();
   if (k === "video") warmPose();
   if (k === "debuter" && window.STDebut) STDebut.render();
   if (k === "cours" && window.STOffre) STOffre.load().then(STOffre.render);
 }
 addEventListener("hashchange", () => show(location.hash.slice(1)));
+document.addEventListener("click", e => { const a = e.target.closest("a[data-scroll]"); if (!a) return; if (a.getAttribute("href") === location.hash) { const el = $(a.dataset.scroll); if (el) { e.preventDefault(); el.scrollIntoView({ block: "start" }); } } else show.scrollTo = a.dataset.scroll; });
 
 // ---------- Stockage (base privée de chaque utilisateur, sinon ce navigateur) ----------
 const priv = () => "data/users/" + uid;
@@ -830,7 +842,7 @@ async function boot() {
   if (user) { try { uid = await user.id(); } catch (e) { } try { canEdit = !!(await user.canEdit()); } catch (e) { } }
   await loadAll(); fillSelects(); renderPMat(); renderKMat(); renderPlan(); renderLogs(); stats(); renderHist(); renderDossier(); $("sh-on").checked = S.share;
   healthUI(); if (needConsent()) { $("cs").hidden = false; csCheck(); }
-  if (canEdit) { $("tabs").insertAdjacentHTML("beforeend", `<a href="#club" data-k="club">Espace coach</a>`); document.querySelector(".tiles").insertAdjacentHTML("beforeend", `<a href="#club" style="grid-column:1/-1;border-color:#5a2a22"><b>Espace coach</b><span class="mute small">Suis tes élèves, leurs alertes et envoie tes retours</span></a>`); if (location.hash === "#club") show("club"); }
+  if (canEdit) { const hc = $("hub-coach"); if (hc) hc.hidden = false; if (location.hash === "#club") show("club"); }
   if (sample) { try { const l = await sample.limits(); if (l && l.webSearch) $("c-webwrap").hidden = false; } catch (e) { } }
   $("d-admin").hidden = !(canEdit && db); $("t-up").hidden = !(canEdit && assets && db); renderVideos();
   if (db) {
