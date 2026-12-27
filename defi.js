@@ -104,7 +104,7 @@
   }
 
   function demoTable() {
-    const ex = [["Shadow Training Club", "Pélissanne", "4 820 pompes"], ["Club exemple A", "Salon-de-Provence", "4 310 pompes"], ["Club exemple B", "Lançon", "3 150 pompes"]];
+    const ex = [["Club exemple A", "Ville A", "4 820 pompes"], ["Club exemple B", "Ville B", "4 310 pompes"], ["Club exemple C", "Ville C", "3 150 pompes"]];
     return `<ol class="dc-list">${ex.map((c, i) => `<li><span class="dc-r">${podium(i)}</span><span class="dc-n"><b>${c[0]}</b><span class="small mute">${c[1]}</span></span><span class="dc-v" style="font-size:18px">${c[2]}</span></li>`).join("")}</ol>`;
   }
 

@@ -835,6 +835,7 @@ function start(data) {
   fillSelects(); renderChat(); renderTech(); renderDefis(); renderVideos(); resetTimer(); renderLogs(); stats();
   if (data && data.chat) { S.chat = data.chat; renderChat(); }
   if (data && data.f) for (const [k, v] of Object.entries(data.f)) if ($(k) && v != null) $(k).value = v;
+  if ($("ck-more") && ($("k-zone").value || $("k-ctx").value)) $("ck-more").open = true;
   show(location.hash.slice(1) || (data && data.tab) || "accueil");
   boot();
 }

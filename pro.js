@@ -25,7 +25,7 @@
     const el = $("ad-root"); if (!el) return;
     if (!estAdmin) { el.innerHTML = `<p class="mute">Cet espace est réservé à l'administrateur.</p>`; return; }
     el.innerHTML = `<p class="mute">Chargement…</p>`;
-    const [t, u, c] = await Promise.all([sb().rpc("admin_tableau"), sb().rpc("admin_inscrits"), sb().rpc("admin_codes")]);
+    const [t, u, c, g] = await Promise.all([sb().rpc("admin_tableau"), sb().rpc("admin_inscrits"), sb().rpc("admin_codes"), sb().rpc("admin_bilan_groupes")]);
     if (t.error) { el.innerHTML = `<p class="mute">Impossible de charger l'administration.</p>`; return; }
     const T = t.data, ab = T.abonnements || {}; inscrits = u.data || [];
     const sem = T.semaines || [], max = Math.max(1, ...sem.map(s => s.actifs));
@@ -36,11 +36,15 @@
       <div class="card" style="margin-top:14px"><h3>Utilisateurs actifs par semaine</h3>
         ${sem.length ? `<div class="ad-bars" role="img" aria-label="Utilisateurs actifs par semaine sur les 8 dernières semaines">${sem.map(s => `<div><i style="height:${Math.round(100 * s.actifs / max)}%"></i><b>${s.actifs}</b><span>${new Date(s.debut).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</span></div>`).join("")}</div>` : `<p class="mute">Pas encore d'activité enregistrée.</p>`}
         <p class="note">${esc(T.pompes30)} pompes et ${esc(T.rounds30)} rounds sur 30 jours · ${esc(T.clubs)} club(s) · ${esc(T.joueurs)} inscrit(s) au défi. Ces chiffres servent aussi à valoriser l'appli auprès d'un acheteur.</p></div>
+      <div class="card" style="margin-top:14px"><h3>Bilan par club (essais)</h3>
+        <p class="note">Regroupé selon le « Pour qui » des codes d'invitation. Le chiffre clé d'un essai : les actifs sur 7 jours par rapport aux inscrits.</p>
+        ${(g && !g.error && (g.data || []).length) ? `<div class="ad-scroll"><table class="ad-tab"><thead><tr><th>Club</th><th>Inscrits</th><th>Actifs 7 j</th><th>Actifs 30 j</th><th>Activités 30 j</th><th>Rounds 30 j</th><th>Depuis</th></tr></thead><tbody>
+          ${g.data.map(r => `<tr><td><b>${esc(r.groupe)}</b></td><td>${esc(r.inscrits)}</td><td>${esc(r.actifs7)}${+r.inscrits ? ` <span class="small mute">(${Math.round(100 * r.actifs7 / r.inscrits)} %)</span>` : ""}</td><td>${esc(r.actifs30)}</td><td>${esc(r.activites30)}</td><td>${esc(r.rounds30)}</td><td>${dfr(r.premier)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute">Aucun club en essai pour l'instant. Crée des codes avec le nom du club ci-dessous.</p>`}</div>
       <div class="card" style="margin-top:14px"><h3>Codes d'invitation</h3>
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));align-items:end">
-          <div><label for="ad-lib">Pour qui (club, groupe)</label><input id="ad-lib" maxlength="60" placeholder="Ex. Boxing Club Salonais"></div>
+          <div><label for="ad-lib">Pour qui (club, groupe)</label><input id="ad-lib" maxlength="60" placeholder="Ex. Essai – nom du club"></div>
           <div><label for="ad-n">Nombre</label><input id="ad-n" type="number" min="1" max="100" value="20"></div>
-          <div><label for="ad-j">Valables (jours)</label><input id="ad-j" type="number" min="1" max="365" value="90"></div>
+          <div><label for="ad-j">Valables (jours)</label><input id="ad-j" type="number" min="1" max="365" value="60"></div>
           <button class="btn" id="ad-gen">Créer</button></div>
         <div id="ad-new"></div>
         <details style="margin-top:10px"><summary>Derniers codes (${(c.data || []).length})</summary>
