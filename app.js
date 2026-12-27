@@ -36,8 +36,8 @@ const VIEWS = [
   ["moi", "Moi", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"]
 ];
 // Pages rangées sous un onglet : bouton « Retour » vers l'onglet parent
-const PARENT = { debuter: "entrainer", rounds: "entrainer", analyse: "entrainer", techniques: "entrainer", video: "coach", cours: "monclub", ecran: "monclub", club: "monclub", progres: "moi", legal: "moi" };
-const TITRES = { debuter: "Entraînement guidé", rounds: "Minuteur", analyse: "Correction caméra", techniques: "Techniques", video: "Analyse vidéo", cours: "Cours et tarifs", ecran: "Écran du club", club: "Espace coach", progres: "Mes progrès", legal: "Informations légales" };
+const PARENT = { debuter: "entrainer", rounds: "entrainer", analyse: "entrainer", techniques: "entrainer", video: "coach", cours: "monclub", ecran: "monclub", club: "monclub", progres: "moi", legal: "moi", sante: "moi", admin: "moi" };
+const TITRES = { debuter: "Entraînement guidé", rounds: "Minuteur", analyse: "Correction caméra", techniques: "Techniques", video: "Analyse vidéo", cours: "Cours et tarifs", ecran: "Écran du club", club: "Espace coach", progres: "Mes progrès", legal: "Informations légales", sante: "Santé et récupération", admin: "Administration" };
 const ALLVIEWS = [...VIEWS.map(v => v[0]), ...Object.keys(PARENT)];
 $("tabs").innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}</a>`).join("");
 $("bnav").innerHTML = VIEWS.map(([k, t, p]) => `<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${p}"/></svg><span>${t}</span></a>`).join("");
@@ -661,7 +661,7 @@ $("k-go").onclick = async () => {
   save("checkin", S.checkin); syncShare();
   const out = $("k-out");
   const alerte = /forte|choc/.test(S.checkin.dou);
-  if (alerte) out.innerHTML = `<div class="sec alert"><b>Stop pour aujourd'hui sur cette zone.</b><p class="small">Une douleur forte ou un choc à la tête demandent un avis médical rapide (médecin ou kiné). En cas de vertiges, vomissements, confusion ou maux de tête qui augmentent après un choc : appelle le 15 ou le 112.</p></div>`;
+  if (alerte) out.innerHTML = `<div class="sec alert"><b>Stop pour aujourd'hui sur cette zone.</b><p class="small">Une douleur forte ou un choc à la tête demandent un avis médical rapide (médecin ou kiné). En cas de vertiges, vomissements, confusion ou maux de tête qui augmentent après un choc : appelle le 15 ou le 112.</p><p class="small"><a href="#sante">Voir les professionnels partenaires et générer mon bilan à leur montrer</a></p></div>`;
   else out.innerHTML = "";
   if (alerte && !santeOK()) { out.innerHTML += `<div class="sec"><b>Aujourd'hui : repos actif</b><p class="small">Respiration carrée, marche légère et mobilité douce sans douleur, sur les autres zones seulement. Reprends l'entraînement après un avis médical.</p></div>`; return; }
   if (!sample) { out.innerHTML += `<p class="mute">L'IA n'est pas disponible dans cette vue.</p>`; return; }

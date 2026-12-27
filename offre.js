@@ -175,6 +175,7 @@
   }
 
   // ---------- Espace coach : édition simple ----------
+  const METIERS = ["Kinésithérapeute", "Diététicien(ne)", "Médecin du sport", "Ostéopathe", "Préparateur physique", "Préparateur mental", "Autre"];
   function editor() {
     const C = JSON.parse(JSON.stringify(cfg())); delete C.demo;
     const box = $("of-admin");
@@ -195,22 +196,30 @@
         <button type="button" class="small" data-delt="${i}">Supprimer</button></div>`).join("")}
         <button type="button" class="small" id="of-addt">+ Ajouter une formule</button>
         <h4>Infos</h4><label>Cours d'essai</label><input id="of-i-essai" value="${esc(C.infos.essai)}" maxlength="140"><label>Paiement</label><input id="of-i-pay" value="${esc(C.infos.paiement)}" maxlength="160">
+        <h4>Professionnels partenaires</h4><p class="note">Kiné, diététicien… Les élèves les voient dans Moi → Santé et récupération. Indique seulement des coordonnées professionnelles publiques, avec leur accord.</p>
+        ${(C.partenaires || []).map((p, i) => `<div class="of-ed" data-p="${i}"><select data-k="metier">${METIERS.map(m => `<option${p.metier === m ? " selected" : ""}>${m}</option>`).join("")}</select>
+          <input data-k="nom" value="${esc(p.nom)}" placeholder="Nom ou cabinet" maxlength="60"><input data-k="contact" value="${esc(p.contact)}" placeholder="Téléphone ou site" maxlength="80">
+          <input data-k="note" value="${esc(p.note)}" placeholder="Ex. spécialiste du sport, tarif club" maxlength="80"><button type="button" class="small" data-delp="${i}">Supprimer</button></div>`).join("")}
+        <button type="button" class="small" id="of-addp">+ Ajouter un professionnel</button>
         <div class="row" style="margin-top:12px"><button type="button" class="btn" id="of-save">Enregistrer</button><span class="note" id="of-sv"></span></div>`;
     };
     const read = () => {
       box.querySelectorAll("[data-i]").forEach(r => { const c = C.cours[+r.dataset.i]; r.querySelectorAll("[data-k]").forEach(x => { c[x.dataset.k] = ["j", "d", "places"].includes(x.dataset.k) ? +x.value : x.value.trim(); }); });
       box.querySelectorAll("[data-t]").forEach(r => { const t = C.tarifs[+r.dataset.t]; r.querySelectorAll("[data-k]").forEach(x => { const k = x.dataset.k; t[k] = k === "inc" ? x.value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 10) : k === "star" ? x.checked : x.value.trim(); }); });
       C.infos.essai = $("of-i-essai").value.trim(); C.infos.paiement = $("of-i-pay").value.trim();
+      C.partenaires = C.partenaires || []; box.querySelectorAll("[data-p]").forEach(r => { const p = C.partenaires[+r.dataset.p]; r.querySelectorAll("[data-k]").forEach(x => { p[x.dataset.k] = x.value.trim(); }); });
     };
     draw();
     box.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "of-addc") { read(); C.cours.push({ j: 1, h: "18:00", d: 60, t: "", disc: "", niv: "Tous niveaux", pub: "Mixte", age: "16 ans et +", places: 15 }); draw(); }
       else if (b.id === "of-addt") { read(); C.tarifs.push({ n: "", p: "0", per: "par mois", eng: "", inc: [] }); draw(); }
+      else if (b.id === "of-addp") { read(); C.partenaires = C.partenaires || []; if (C.partenaires.length < 12) C.partenaires.push({ metier: "Kinésithérapeute", nom: "", contact: "", note: "" }); draw(); }
+      else if (b.dataset.delp != null) { read(); C.partenaires.splice(+b.dataset.delp, 1); draw(); }
       else if (b.dataset.delc != null) { read(); C.cours.splice(+b.dataset.delc, 1); draw(); }
       else if (b.dataset.delt != null) { read(); C.tarifs.splice(+b.dataset.delt, 1); draw(); }
       else if (b.id === "of-save") {
-        read(); C.cours = C.cours.filter(c => c.t); C.tarifs = C.tarifs.filter(t => t.n);
+        read(); C.cours = C.cours.filter(c => c.t); C.tarifs = C.tarifs.filter(t => t.n); C.partenaires = (C.partenaires || []).filter(p => p.nom);
         try {
           if (!LOC() && A().db) await A().db.doc("clubinfo/config").set(C); else localStorage.setItem(LSK, JSON.stringify(C));
           CFG = C; $("of-sv").textContent = "Enregistré ✅"; setTimeout(render, 900);
@@ -256,6 +265,6 @@
 
   addEventListener("hashchange", () => { if (location.hash === "#cours") load().then(render); });
   try { if (window.ST_SB) window.ST_SB.auth.onAuthStateChange(() => { setTimeout(location.hash === "#cours" ? pay : badgeInit, 300); }); } catch (e) { }
-  window.STOffre = { load, render, resume, intent, chatCard };
+  window.STOffre = { load, render, resume, intent, chatCard, cfg };
   load().then(() => { if (location.hash === "#cours") render(); });
 })();

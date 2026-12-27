@@ -198,7 +198,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <nav class="hub" aria-label="Mon espace">
     <a class="hubc" href="#progres"><span class="ti" aria-hidden="true">📈</span><span class="hubt"><b>Mes progrès</b><span>Records, courbe, dossier et retours de ton coach</span></span><span class="chev" aria-hidden="true">›</span></a>
     <a class="hubc" href="#cours" data-scroll="of-pay"><span class="ti" aria-hidden="true">💳</span><span class="hubt"><b>Mon abonnement et mes factures</b><span>Payer en ligne, télécharger une facture, résilier</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hubc" href="#sante"><span class="ti" aria-hidden="true">🩺</span><span class="hubt"><b>Santé et récupération</b><span>Kiné, diététicien partenaires et bilan à leur montrer</span></span><span class="chev" aria-hidden="true">›</span></a>
     <a class="hubc" href="#legal"><span class="ti" aria-hidden="true">⚖️</span><span class="hubt"><b>Informations légales</b><span>Conditions, confidentialité, crédits</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <div id="hub-admin" hidden><a class="hubc" href="#admin"><span class="ti" aria-hidden="true">🛠️</span><span class="hubt"><b>Administration</b><span>Inscrits, codes d'invitation, abonnements et chiffres clés</span></span><span class="chev" aria-hidden="true">›</span></a></div>
   </nav>
   <div class="grid g2" style="margin-top:16px">
     <div class="card">
@@ -580,6 +582,11 @@ body.ec-on header,body.ec-on nav,body.ec-on .tabbar,body.ec-on footer{display:no
 .ec-x{position:fixed;top:14px;right:14px;opacity:.35;background:transparent}.ec-x:hover{opacity:1}
 .ec-empty{max-width:720px;margin:20vh auto;text-align:center}
 #dc-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#1d1d23;border:1px solid rgba(255,90,60,.6);color:#fff;padding:10px 16px;border-radius:99px;opacity:0;transition:.3s;z-index:99;pointer-events:none}#dc-toast.on{opacity:1;transform:translateX(-50%)}
+.ad-tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ad-t{background:#111116;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.ad-t b{display:block;font-family:"Barlow Condensed";font-size:32px;color:var(--glow);line-height:1}.ad-t span{font-size:13px;color:var(--mute)}
+.ad-bars{display:flex;gap:8px;align-items:flex-end;height:150px;padding-top:10px}.ad-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.ad-bars i{display:block;width:100%;max-width:42px;background:linear-gradient(180deg,#ff4b3e,#b10f15);border-radius:6px 6px 2px 2px;min-height:3px}.ad-bars b{font-size:13px}.ad-bars span{font-size:11px;color:var(--mute)}
+.ad-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.ad-tab{width:100%;border-collapse:collapse;font-size:14px}.ad-tab th,.ad-tab td{text-align:left;padding:8px 6px;border-bottom:1px solid #23232b;vertical-align:top}.ad-tab th{color:var(--mute);font-weight:600;font-size:13px}
+.ann-banner{display:flex;flex-direction:column;gap:4px;background:linear-gradient(160deg,#2a1210,#141418 70%);border:1px solid rgba(255,90,60,.6);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.pros{list-style:none;padding:0;margin:0;display:grid;gap:8px}.pros li{background:#111116;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .hub{display:grid;gap:10px;margin-top:12px}@media(min-width:760px){.hub{grid-template-columns:1fr 1fr}}
 .hub>div{display:contents}.hub>div[hidden]{display:none}
 .hubc{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 16px;text-decoration:none;color:inherit;background:linear-gradient(160deg,#1b1418,#141418 60%);border:1px solid #2e2228;border-radius:18px}
@@ -615,11 +622,29 @@ main:focus,main:focus-visible,h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-vi
 .of-badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase}
 .of-ed{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid #2a2a33;border-radius:10px;margin:6px 0}.of-ed input,.of-ed select{flex:1 1 120px;min-width:0}.of-ed textarea{flex:1 1 100%;min-height:70px}
 </style>
+<section class="view" id="v-sante">
+  <h2 class="chrome">Santé et récupération</h2>
+  <div class="card"><h3>Quand consulter ?</h3>
+    <ul><li><b>Kinésithérapeute</b> : douleur qui dure plus de quelques jours, reprise après une blessure, articulation qui gêne un mouvement.</li>
+    <li><b>Diététicien(ne)</b> : objectif de poids (catégorie de combat), fatigue persistante, besoin d'un plan alimentaire adapté.</li>
+    <li><b>Médecin</b> : douleur forte, choc à la tête, essoufflement inhabituel ou douleur dans la poitrine. Urgence : 15 ou 112.</li></ul>
+    <p class="note">L'appli donne des conseils généraux et ne remplace pas un professionnel de santé.</p></div>
+  <div class="card" style="margin-top:14px"><h3>Professionnels partenaires du club</h3><div id="sa-pros"><p class="mute">Chargement…</p></div></div>
+  <div class="card" style="margin-top:14px"><h3>Mon bilan à montrer</h3>
+    <p>Génère un bilan de tes 30 derniers jours (profil, ressenti, performances, analyses vidéo) à imprimer ou enregistrer en PDF, puis montre-le à ton kiné, ton diététicien ou ton médecin.</p>
+    <p class="note">Le bilan est créé sur ton téléphone : il n'est envoyé à personne. C'est toi qui décides à qui le donner.</p>
+    <button class="btn" id="sa-bilan">Générer mon bilan</button></div>
+</section>
+<section class="view" id="v-admin">
+  <h2 class="chrome">Administration</h2>
+  <div id="ad-root"></div>
+</section>
 <section class="view" id="v-club">
   <div class="row" style="justify-content:space-between"><h2 class="chrome">Espace coach</h2><button class="btn" id="cl-ia">Synthèse IA du groupe</button></div>
   <p class="mute">Les élèves qui ont accepté de partager leur suivi apparaissent ici. Alertes douleur en premier.</p>
   <div class="out" id="cl-sum"></div>
-  <div class="grid g2" id="cl-list" style="margin-top:12px"><p class="mute">Aucun élève n'a encore partagé son suivi. Partage l'appli à tes élèves avec les droits « Contributeur » ; chacun coche « Partager mon suivi avec mon coach » dans Progrès.</p></div>
+  <div class="grid g2" id="cl-list" style="margin-top:12px"><p class="mute">Aucun élève n'a encore partagé son suivi. Donne un code d'invitation à tes élèves ; chacun peut ensuite cocher « Partager mon suivi avec mon coach » dans Moi → Mes progrès.</p></div>
+  <div id="cl-plus"></div>
 </section>
 
 </main>
@@ -673,11 +698,12 @@ main:focus,main:focus-visible,h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-vi
 <script src="legal.js?v=55"></script>
 <script src="anim.js?v=17"></script>
 <script src="clubs.js?v=44"></script>
-<script src="app.js?v=56"></script>
-<script src="offre.js?v=55"></script>
+<script src="app.js?v=57"></script>
+<script src="offre.js?v=57"></script>
 <script src="debut.js?v=42"></script>
 <script src="defi.js?v=55"></script>
 <script src="xp.js?v=55"></script>
+<script src="pro.js?v=57"></script>
 <script src="partage.js?v=55"></script>
 <script type="module" src="pose.js?v=17"></script>
 <script type="module" src="live.js?v=50"></script>
