@@ -6,7 +6,7 @@
         <p class="mute small">${a(e.infos.essai||"")}</p>
         <div class="of-f">${["Tous",...T].map(t=>`<button type="button" class="small${m.pub===t?" on":""}" data-pub="${t}">${t}</button>`).join("")}</div>
         <select id="of-disc" aria-label="Discipline">${s.map(t=>`<option${t===m.disc?" selected":""}>${a(t)}</option>`).join("")}</select>
-        <ul class="of-list">${i.length?i.map(t=>`<li class="of-c"><div class="of-when"><b>${a(v(t))}</b><span>${a(t.c.h)}${t.c.d?` · ${a(t.c.d)} min`:""}</span></div>
+        <ul class="of-list">${i.length?i.map(t=>`<li class="of-c"><div class="of-when"><b>${a(v(t))}</b><span>${a(t.c.h)}</span>${t.c.d?`<small>${a(t.c.d)} min</small>`:""}</div>
           <div class="of-body"><b>${a(t.c.t)}</b><div class="of-tags"><span class="chip">${a(t.c.niv||"Tous niveaux")}</span><span class="chip pub-${a((t.c.pub||"Mixte").toLowerCase())}">${a(t.c.pub||"Mixte")}</span><span class="chip">${a(t.c.age||"")}</span></div>
           <button type="button" class="small btn of-res" data-res="${a(t.c.t)}|${a(v(t))} ${a(t.c.h)}">Réserver un essai</button></div></li>`).join(""):'<li class="mute">Aucun cours ne correspond à ces filtres cette semaine.</li>'}</ul>
         <details class="of-week"><summary>Voir tout le planning de la semaine</summary>${[1,2,3,4,5,6,0].map(t=>{const l=e.cours.filter(r=>+r.j===t).sort((r,u)=>String(r.h).localeCompare(String(u.h)));return l.length?`<p><b>${$[t]}</b><br>${l.map(r=>`${a(r.h)} · ${a(r.t)} <span class="mute">(${a(r.pub)}, ${a(r.age)})</span>`).join("<br>")}</p>`:""}).join("")}</details>
