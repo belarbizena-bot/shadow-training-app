@@ -1,7 +1,6 @@
-# Shadow Training — application web
+# Shadow Training — version publiée
 
-Vitrine publique du site (GitHub Pages). Ce dépôt ne contient **aucun secret** :
-- les consignes de l'IA, la clé Anthropic et la logique serveur sont dans le dépôt privé et sur Supabase ;
-- la clé Supabase présente dans `config.js` est la clé publique (publishable), protégée par les règles d'accès (RLS).
+Ce dépôt ne contient que la version compilée et compressée de l application. Le code source n est pas public.
+Aucun secret ici : la clé Supabase de config.js est la clé publique (publishable), protégée par les règles d accès de la base.
 
-© 2026 Shadow Training — tous droits réservés. Le code et les contenus ne sont pas sous licence libre.
+© 2026 Zenaghi Belarbi — tous droits réservés. Toute reproduction, copie ou réutilisation est interdite sans autorisation écrite.
