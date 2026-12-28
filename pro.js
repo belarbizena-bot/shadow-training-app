@@ -138,7 +138,7 @@
     const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>–</p>";
     w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bilan d'entraînement – ${esc(p.pseudo || "élève")}</title>
       <style>body{font:14px/1.5 Arial,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #e0161b;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:5px 7px;text-align:left;font-size:13px}.m{color:#555;font-size:12px}.b{margin-top:28px;padding:10px;border:1px solid #ccc;font-size:12px;color:#444}@media print{button{display:none}}</style></head><body>
-      <button onclick="print()" style="float:right;padding:8px 14px">Imprimer ou enregistrer en PDF</button>
+      <button id="bl-print" style="float:right;padding:8px 14px">Imprimer ou enregistrer en PDF</button>
       <h1>Bilan d'entraînement</h1><p class="m">Généré le ${new Date().toLocaleDateString("fr-FR")} par l'élève depuis l'application Shadow Training · période : 30 derniers jours</p>
       <h2>Profil</h2><table><tr><th>Pseudo</th><td>${esc(p.pseudo || "–")}</td><th>Tranche d'âge</th><td>${esc(p.age || "–")}</td></tr><tr><th>Discipline</th><td>${esc(p.disc || "–")}</td><th>Niveau</th><td>${esc(p.niv || "–")}</td></tr><tr><th>Objectif</th><td>${esc(p.obj || "–")}</td><th>Séances / semaine</th><td>${esc(p.dispo || "–")}</td></tr>
       ${sante ? `<tr><th>Antécédents, blessures</th><td colspan="3">${esc(p.bless || "Aucun déclaré")}${p.bstat ? " · " + esc(p.bstat) : ""}</td></tr>` : ""}${p.diet ? `<tr><th>Alimentation</th><td colspan="3">${esc(p.diet)}</td></tr>` : ""}</table>
@@ -150,6 +150,7 @@
       <div class="b">Document généré et transmis par l'élève lui-même. Informations déclaratives issues d'une application d'entraînement : ce n'est pas un dossier médical et cela ne remplace pas l'examen d'un professionnel de santé.</div>
       </body></html>`);
     w.document.close();
+    try { w.document.getElementById("bl-print").addEventListener("click", () => w.print()); } catch (e) { }
   }
 
   addEventListener("hashchange", () => { const h = location.hash; if (h === "#admin") renderAdmin(); else if (h === "#club") renderCoach(); else if (h === "#sante") renderSante(); else if (h === "#accueil" || h === "#monclub" || !h) afficherAnnonce(); });

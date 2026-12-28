@@ -14,7 +14,22 @@ function showGate(step, msg) {
   const g = $("gate"); g.hidden = false;
   $("gate-mail").hidden = step !== "mail"; $("gate-sent").hidden = step !== "sent"; $("gate-invite").hidden = step !== "invite";
   $("gate-msg").textContent = msg || "";
+  if (step === "mail") tsInit();
 }
+// ---------- Anti-robot (Cloudflare Turnstile), actif seulement si une clé de site est configurée ----------
+const TS_KEY = C.turnstileSiteKey || "";
+let tsToken = "", tsId = null;
+function tsInit() {
+  const box = $("gate-ts");
+  if (!TS_KEY || !box || tsId !== null) return;
+  box.style.minHeight = "65px";
+  const go = () => { try { tsId = window.turnstile.render(box, { sitekey: TS_KEY, language: "fr", theme: "dark", callback: t => { tsToken = t; }, "expired-callback": () => { tsToken = ""; }, "error-callback": () => { tsToken = ""; } }); } catch (e) { } };
+  if (window.turnstile) { go(); return; }
+  const sc = document.createElement("script");
+  sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true; sc.onload = go;
+  document.head.appendChild(sc);
+}
+function tsReset() { tsToken = ""; try { if (tsId !== null) window.turnstile.reset(tsId); } catch (e) { } }
 async function afterLogin() {
   const uid = session.user.id;
   const [m, s] = await Promise.all([
@@ -36,9 +51,12 @@ document.addEventListener("DOMContentLoaded", () => {
   $("gate-send").onclick = async () => {
     const email = $("gate-email").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $("gate-msg").textContent = "Adresse e-mail invalide."; return; }
+    if (TS_KEY && !tsToken) { $("gate-msg").textContent = "Vérification anti-robot en cours : patiente une seconde puis réessaie."; return; }
     $("gate-send").disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-    $("gate-send").disabled = false;
+    const opts = { emailRedirectTo: location.origin + location.pathname };
+    if (tsToken) opts.captchaToken = tsToken;
+    const { error } = await sb.auth.signInWithOtp({ email, options: opts });
+    $("gate-send").disabled = false; tsReset();
     if (error) $("gate-msg").textContent = error.status === 429 ? "Trop d'e-mails envoyés pour l'instant (limite du service gratuit). Réessaie dans 1 heure, et utilise le dernier e-mail reçu." : "Envoi impossible pour le moment. Réessaie dans quelques minutes.";
     else showGate("sent");
   };

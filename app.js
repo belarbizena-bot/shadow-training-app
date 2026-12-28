@@ -608,7 +608,7 @@ $("d-add").onclick = async () => {
 function techImg(t) {
   const f = t.img.f, page = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_"));
   const src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=640";
-  return `<figure class="tech-img"><img src="${esc(src)}" alt="${esc(t.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Photo : ${esc(t.img.by)} · ${esc(t.img.lic)} · <a href="${esc(page)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
+  return `<figure class="tech-img"><img src="${esc(src)}" alt="${esc(t.n)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>Photo : ${esc(t.img.by)} · ${esc(t.img.lic)} · <a href="${esc(page)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
 }
 function renderTech() {
   const d = $("t-disc").value, q = $("t-q").value.trim().toLowerCase();
@@ -867,3 +867,6 @@ window.STApp = { get db() { return db; }, get uid() { return uid; }, get canEdit
 
 // Bouton « Analyse détaillée » : descend jusqu'à la zone d'envoi de vidéo
 (() => { const b = document.getElementById("v-goia"); if (b) b.onclick = () => { const d = document.getElementById("v-drop"); if (d) { d.scrollIntoView({ behavior: "smooth", block: "center" }); d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 1200); } }; })();
+
+// Photo de technique introuvable : on masque le cadre (sans code dans le HTML, compatible avec la politique de sécurité).
+document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG") { const f = t.closest("figure.tech-img"); if (f) f.hidden = true; } }, true);

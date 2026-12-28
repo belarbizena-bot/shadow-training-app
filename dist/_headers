@@ -1,0 +1,16 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-+S5cjrE2kA9WKYoBqOcm8PSjn1mZpTjpO5Uc7USBpj0=' https://cdn.jsdelivr.net https://challenges.cloudflare.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://commons.wikimedia.org https://upload.wikimedia.org; media-src 'self' blob:; connect-src 'self' https://rcsnbjxzamsdmohjmfpt.supabase.co wss://rcsnbjxzamsdmohjmfpt.supabase.co https://cdn.jsdelivr.net https://nominatim.openstreetmap.org https://overpass-api.de https://challenges.cloudflare.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/mp/*
+  Cache-Control: public, max-age=2592000, immutable
+/3d/*
+  Cache-Control: public, max-age=2592000, immutable
