@@ -298,10 +298,11 @@
 </div>
 </div>
 </section>
-<style>.holo{width:100%;aspect-ratio:1;display:block;border-radius:12px;margin-bottom:6px;cursor:pointer;border:1px solid #3a2420}.tech{background:#111116;border:1px solid var(--line);border-radius:16px;padding:14px}.tech h3{font-size:21px}.tech ol,.tech ul{margin:.3em 0;padding-left:1.2em;font-size:15px}.tech .k{color:var(--glow);font-weight:600;font-size:14px;margin-top:8px}.meth{counter-reset:m;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.meth div{background:linear-gradient(160deg,#1b1418,#141418 70%);border:1px solid #2e2228;border-radius:14px;padding:12px 14px}.meth b{font-family:Barlow Condensed,Arial Narrow,Impact,sans-serif;font-size:20px;display:block}.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.vids video{width:100%;border-radius:12px;background:#000}</style>
+<style>.holo{width:100%;aspect-ratio:1;display:block;border-radius:12px;margin-bottom:6px;cursor:pointer;border:1px solid #3a2420}.tech{background:#111116;border:1px solid var(--line);border-radius:16px;padding:14px}.tech h3{font-size:21px}.tech ol,.tech ul{margin:.3em 0;padding-left:1.2em;font-size:15px}.sci summary:after,.lois summary:after{content:"Afficher \25be";font-size:12px;color:var(--mute);font-weight:500}.sci[open]>summary:after,.lois[open]>summary:after{content:"Masquer \25b4"}.sci{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sci summary,.lois summary{cursor:pointer;color:var(--glow);font-weight:600;min-height:32px;display:flex;flex-direction:column;justify-content:center;gap:2px}.lois summary b{font-family:Barlow Condensed,Arial Narrow,Impact,sans-serif;font-size:22px;color:var(--ink)}.tech .k{color:var(--glow);font-weight:600;font-size:14px;margin-top:8px}.meth{counter-reset:m;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.meth div{background:linear-gradient(160deg,#1b1418,#141418 70%);border:1px solid #2e2228;border-radius:14px;padding:12px 14px}.meth b{font-family:Barlow Condensed,Arial Narrow,Impact,sans-serif;font-size:20px;display:block}.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.vids video{width:100%;border-radius:12px;background:#000}</style>
 <section class="view" id="v-techniques">
 <h2 class="chrome">Techniques et méthode</h2>
 <div class="row" style="margin:12px 0"><select id="t-disc" style="width:auto" aria-label="Filtrer par discipline"></select><input id="t-q" aria-label="Chercher une technique" placeholder="Chercher une technique…" style="flex:1;width:auto"></div>
+<details class="card lois" style="margin-bottom:14px"><summary><b>La science du combat : les 10 lois</b><span class="small mute">Distance, chaîne cinétique, timing, angles, levier… pourquoi tel coup et pas un autre.</span></summary><div class="meth" id="t-lois" style="margin-top:12px"></div></details>
 <div class="grid g3" id="t-list"></div>
 <div class="card" style="margin-top:16px">
 <h3>Vidéos du coach</h3>
@@ -408,23 +409,24 @@
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612282335"></script>
-<script src="backend.js?v=202612282335"></script>
-<script src="data.js?v=202612282335"></script>
-<script src="legal.js?v=202612282335"></script>
-<script src="anim.js?v=202612282335"></script>
-<script src="clubs.js?v=202612282335"></script>
-<script src="app.js?v=202612282335"></script>
-<script src="offre.js?v=202612282335"></script>
-<script src="debut.js?v=202612282335"></script>
-<script src="defi.js?v=202612282335"></script>
-<script src="xp.js?v=202612282335"></script>
-<script src="pro.js?v=202612282335"></script>
-<script src="partage.js?v=202612282335"></script>
-<script src="cardio.js?v=202612282335"></script>
-<script type="module" src="pose.js?v=202612282335"></script>
-<script type="module" src="live.js?v=202612282335"></script>
-<script type="module" src="viewer3d.js?v=202612282335"></script>
-<script src="reg.js?v=202612282335"></script>
+<script src="config.js?v=202612290001"></script>
+<script src="backend.js?v=202612290001"></script>
+<script src="data.js?v=202612290001"></script>
+<script src="science.js?v=202612290001"></script>
+<script src="legal.js?v=202612290001"></script>
+<script src="anim.js?v=202612290001"></script>
+<script src="clubs.js?v=202612290001"></script>
+<script src="app.js?v=202612290001"></script>
+<script src="offre.js?v=202612290001"></script>
+<script src="debut.js?v=202612290001"></script>
+<script src="defi.js?v=202612290001"></script>
+<script src="xp.js?v=202612290001"></script>
+<script src="pro.js?v=202612290001"></script>
+<script src="partage.js?v=202612290001"></script>
+<script src="cardio.js?v=202612290001"></script>
+<script type="module" src="pose.js?v=202612290001"></script>
+<script type="module" src="live.js?v=202612290001"></script>
+<script type="module" src="viewer3d.js?v=202612290001"></script>
+<script src="reg.js?v=202612290001"></script>
 </body>
 </html>
