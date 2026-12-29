@@ -243,7 +243,7 @@
 <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="#24242c" stroke-width="8" fill="none"/><circle id="r-arc" cx="60" cy="60" r="54" stroke="#ff4b3e" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
 <div class="in"><div class="phase" id="r-phase">PRÊT</div><div class="clock" id="r-clock">3:00</div><div class="mute small" id="r-count">Round 1 / 6</div></div></div>
 <div class="call" id="r-call" aria-live="polite"></div>
-<div class="row" style="justify-content:center"><button class="btn" id="r-start" style="min-width:140px">Démarrer</button><button id="r-reset">Réinitialiser</button></div>
+<div class="row" style="justify-content:center"><button class="btn" id="r-start" style="min-width:140px">Démarrer</button><button id="r-reset">Réinitialiser</button><button id="r-skip" hidden>Passer l'étape ›</button></div>
 </div>
 <div class="card">
 <h3>Réglages</h3>
@@ -259,6 +259,8 @@
 <select id="r-say"><option value="auto" selected>Automatique selon mon niveau</option><option value="mots">En mots : gauche, droite, crochet… (débutant)</option><option value="chiffres">En chiffres : 1-2-3… (confirmé)</option></select>
 <p class="note" style="margin:4px 0 0">Les chiffres : 1 = direct bras avant, 2 = direct bras arrière, 3 = crochet avant, 4 = crochet arrière, 5 = uppercut avant, 6 = uppercut arrière.</p>
 <label for="r-every">Une annonce toutes les (secondes)</label><input id="r-every" type="number" min="3" max="30" value="7">
+<label class="row" style="margin-top:12px"><input type="checkbox" id="r-warm" checked style="width:auto;min-height:0"> Échauffement guidé avant (environ 4 min 30)</label>
+<label class="row"><input type="checkbox" id="r-cool" checked style="width:auto;min-height:0"> Étirements guidés après (environ 5 min)</label>
 <label class="row" style="margin-top:12px"><input type="checkbox" id="r-voice" checked style="width:auto;min-height:0"> Annoncer à voix haute</label>
 <p class="note">Les enchaînements suivent ta discipline (profil). À la fin, la séance s'ajoute à ton carnet.</p>
 </div>
@@ -411,24 +413,24 @@
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612291719"></script>
-<script src="backend.js?v=202612291719"></script>
-<script src="data.js?v=202612291719"></script>
-<script src="science.js?v=202612291719"></script>
-<script src="legal.js?v=202612291719"></script>
-<script src="anim.js?v=202612291719"></script>
-<script src="clubs.js?v=202612291719"></script>
-<script src="app.js?v=202612291719"></script>
-<script src="offre.js?v=202612291719"></script>
-<script src="debut.js?v=202612291719"></script>
-<script src="defi.js?v=202612291719"></script>
-<script src="xp.js?v=202612291719"></script>
-<script src="pro.js?v=202612291719"></script>
-<script src="partage.js?v=202612291719"></script>
-<script src="cardio.js?v=202612291719"></script>
-<script type="module" src="pose.js?v=202612291719"></script>
-<script type="module" src="live.js?v=202612291719"></script>
-<script type="module" src="viewer3d.js?v=202612291719"></script>
-<script src="reg.js?v=202612291719"></script>
+<script src="config.js?v=202612291724"></script>
+<script src="backend.js?v=202612291724"></script>
+<script src="data.js?v=202612291724"></script>
+<script src="science.js?v=202612291724"></script>
+<script src="legal.js?v=202612291724"></script>
+<script src="anim.js?v=202612291724"></script>
+<script src="clubs.js?v=202612291724"></script>
+<script src="app.js?v=202612291724"></script>
+<script src="offre.js?v=202612291724"></script>
+<script src="debut.js?v=202612291724"></script>
+<script src="defi.js?v=202612291724"></script>
+<script src="xp.js?v=202612291724"></script>
+<script src="pro.js?v=202612291724"></script>
+<script src="partage.js?v=202612291724"></script>
+<script src="cardio.js?v=202612291724"></script>
+<script type="module" src="pose.js?v=202612291724"></script>
+<script type="module" src="live.js?v=202612291724"></script>
+<script type="module" src="viewer3d.js?v=202612291724"></script>
+<script src="reg.js?v=202612291724"></script>
 </body>
 </html>
