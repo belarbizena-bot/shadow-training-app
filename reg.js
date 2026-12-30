@@ -1,2 +1,2 @@
 /*! © 2026 Zenaghi Belarbi. Tous droits réservés. Reproduction, copie ou réutilisation interdites sans autorisation écrite. */
-"serviceWorker"in navigator&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if(window.top!==window.self)try{document.documentElement.style.visibility="hidden",window.top.location.replace(window.self.location.href)}catch{}"serviceWorker"in navigator&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
