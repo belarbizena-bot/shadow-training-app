@@ -1,4 +1,4 @@
-# 🥊 Shadow Training · version publiée
+# 🥊 Shinkage · version publiée
 
 Application web (PWA) de coaching IA pour les sports de combat et de gestion de club.
 **▶ [Ouvrir l'application](https://zenaghi-belarbi.github.io/shadow-training-app/)** · Auteur : [Zenaghi Belarbi · BelarbIA](https://zenaghi-belarbi.github.io)
